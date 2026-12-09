@@ -1,0 +1,59 @@
+{
+  "format": "metraskeld-http-recipe-v1",
+  "note": "Configuration reference, NOT a Make blueprint. Manual scenarios only. No embedded credentials.",
+  "auth": {
+    "type": "HTTP v4 API key keychain",
+    "placement": "header",
+    "name": "Authorization",
+    "value": "Bearer YOUR_APIFY_TOKEN"
+  },
+  "scenarios": [
+    {
+      "name": "Start one comparison",
+      "enabledByDefault": false,
+      "approvalRequired": true,
+      "automaticRetries": false,
+      "steps": [
+        {
+          "method": "POST",
+          "url": "https://api.apify.com/v2/actors/hushed_saddlebag~metraskeld-quote-intelligence/runs?maxTotalChargeUsd=0.05&restartOnError=false",
+          "contentType": "application/json",
+          "bodyFile": "../../examples/quotes.json",
+          "save": "data.id"
+        }
+      ]
+    },
+    {
+      "name": "Retrieve existing comparison",
+      "automaticRetries": false,
+      "steps": [
+        {
+          "method": "GET",
+          "url": "https://api.apify.com/v2/actor-runs/{RUN_ID}",
+          "require": {
+            "id": "{RUN_ID}",
+            "actId": "stsgs7sqvZF9Hj9R1",
+            "status": "SUCCEEDED"
+          },
+          "save": [
+            "data.defaultDatasetId",
+            "data.defaultKeyValueStoreId"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "https://api.apify.com/v2/datasets/{DATASET_ID}/items?limit=2",
+          "require": "exactly one result object with agent_result.status"
+        },
+        {
+          "method": "GET",
+          "url": "https://api.apify.com/v2/key-value-stores/{STORE_ID}/records/METRASKELD_BILLING_RECEIPT",
+          "require": "nonempty receipt object"
+        }
+      ],
+      "humanReviewRequired": true,
+      "billingSettlementVerified": false
+    }
+  ],
+  "limits": "The charge cap applies to the Actor run, not all account or Make costs. Manual approval is not durable deduplication."
+}
