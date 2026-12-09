@@ -72,3 +72,7 @@ Use the [Actor issue channel](https://apify.com/hushed_saddlebag/metraskeld-quot
 ## LangChain and CrewAI reference adapters
 
 [Host-controlled agent tools](integrations/agents/README.md) — no-network input preflight and review of a fixed host-approved result, with paid starts kept outside the agent. 11 shared logic tests passed; actual framework runtime and live comparison validation remain pending.
+
+## Agentic payments readiness
+
+[Prepaid-token guide and Budget Guard](integrations/payments/README.md) — local persistent comparison-budget reservations, duplicate-start prevention and resume-only retrieval. Limited Actor permissions and pay-per-event pricing were verified; 15 offline tests passed. No live prepaid transaction or settlement has been validated.
