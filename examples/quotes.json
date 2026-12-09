@@ -1,7 +1,7 @@
 {
   "demande": {
     "client": "FICTIONAL DEMO BUYER",
-    "devise": "EUR",
+    "devise": "USD",
     "tva_recuperable": true,
     "lignes": [
       {
@@ -24,7 +24,7 @@
       "devis_id": "A-001",
       "date": "2026-11-20",
       "valable_jusquau": "2035-12-31",
-      "devise": "EUR",
+      "devise": "USD",
       "livraison_ht": "200",
       "delai_jours": "7",
       "total_ht_annonce": "1300",
@@ -51,7 +51,7 @@
       "devis_id": "B-002",
       "date": "2026-11-20",
       "valable_jusquau": "2035-12-31",
-      "devise": "EUR",
+      "devise": "USD",
       "livraison_ht": "0",
       "delai_jours": "5",
       "total_ht_annonce": "1170",
