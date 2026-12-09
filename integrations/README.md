@@ -10,6 +10,9 @@ Choose the integration that fits your workflow. All paths use the same public Qu
 | n8n | [Three JSON workflow templates](n8n/README.md) | 21 offline logic/structure checks; import and live execution pending |
 | Make | [HTTP configuration recipe](make/README.md) | 12 static checks; actual scenario configuration and execution pending |
 
+| LangChain | [Reference adapter](agents/README.md) | Shared offline logic tested; framework runtime pending |
+| CrewAI | [Reference adapter](agents/README.md) | Shared offline logic tested; framework runtime pending |
+
 No integration requires a Metraskeld subscription outside Apify. Review current [pricing](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence/pricing) and your own platform charges. The documented price is USD 0.05 per eligible verified comparison; additional storage and other platform fees may apply.
 
 Start with fictional structured quotes. Authorize a paid run explicitly, keep its run ID and retrieve that run rather than blindly retrying the start. Never buy automatically. Manual approval is not distributed idempotency.
