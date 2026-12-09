@@ -2,6 +2,8 @@
 
 ## MCP
 
+See the [AI agent quickstart](agent-quickstart.md) for a discovery-only connection and explicit `callOptions.maxTotalChargeUsd` guidance for `call-actor`. Include the `runs` and `storage` tools to retrieve results and receipts. 
+
 Use the [official Apify MCP integration](https://docs.apify.com/mcp) in a compatible client with your own account. Discover the Actor using its exact identifier:
 
 `hushed_saddlebag/metraskeld-quote-intelligence`
