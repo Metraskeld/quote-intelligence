@@ -20,3 +20,7 @@ Start with fictional structured quotes. Authorize a paid run explicitly, keep it
 These are reference resources, not certifications or native marketplace connectors.
 
 [Product](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence) · [Website](https://metraskeld.com/) · [Fictional JSON](../examples/quotes.json)
+
+## MCP discovery starter kit
+
+[VS Code and Cursor configuration examples](mcp/README.md) — discovery-only access to the existing Apify MCP server. Inspect Quote Intelligence before authorizing any paid execution. Editor import and authentication remain untested.
