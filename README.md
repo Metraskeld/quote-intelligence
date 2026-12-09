@@ -21,6 +21,14 @@ Compare 2–5 structured supplier offers against a purchase request. Detect miss
 | [Missing item](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence/examples/detect-missing-quote-items) | PARTIEL |
 | [Equal totals](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence/examples/compare-equal-price-quotes) | EX_AEQUO_PRIX |
 
+## AI agent discovery
+
+[AI agent quickstart](docs/agent-quickstart.md) — discover the Actor without running it, inspect the live schema, approve a spending cap, and retrieve results safely via MCP or REST.
+
+Official Apify MCP discovery URL: `https://mcp.apify.com?tools=search-actors,fetch-actor-details`.
+
+Actor identifier: `hushed_saddlebag/metraskeld-quote-intelligence`.
+
 ## Developer quickstart
 
 1. Review [pricing and input schema](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence). Start with fictional data.
