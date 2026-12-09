@@ -63,3 +63,7 @@ This is an integration recipe, not a claim of end-to-end testing in every MCP cl
 ## n8n reference workflows
 
 [Importable JSON templates and guide](../integrations/n8n/README.md) — offline preflight, manual paid start disabled by default, and GET-only retrieval for an existing run. Offline logic and structure checked; actual n8n import and end-to-end execution remain unvalidated. Manual approval is not durable idempotency; do not retry an uncertain start.
+
+## LangChain and CrewAI reference adapters
+
+[Host-controlled agent tools](../integrations/agents/README.md) — no-network input preflight and review of a fixed host-approved result, with paid starts kept outside the agent. 11 shared logic tests passed; actual framework runtime and live comparison validation remain pending.
