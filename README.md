@@ -68,3 +68,7 @@ Use the [Actor issue channel](https://apify.com/hushed_saddlebag/metraskeld-quot
 ## Integration Hub
 
 [Integration catalog](integrations/README.md) — REST, MCP, Python, n8n and [Make HTTP configuration](integrations/make/README.md), with transparent validation status. The Make recipe passed static checks; it is not an importable blueprint or a tested native connector.
+
+## LangChain and CrewAI reference adapters
+
+[Host-controlled agent tools](integrations/agents/README.md) — no-network input preflight and review of a fixed host-approved result, with paid starts kept outside the agent. 11 shared logic tests passed; actual framework runtime and live comparison validation remain pending.
