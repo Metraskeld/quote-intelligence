@@ -33,3 +33,7 @@ See [REST API](rest-api.md) for endpoints. This recipe has not been validated en
 ## n8n reference workflows
 
 [Importable JSON templates and guide](../integrations/n8n/README.md) — offline preflight, manual paid start disabled by default, and GET-only retrieval for an existing run. Offline logic and structure checked; actual n8n import and end-to-end execution remain unvalidated. Manual approval is not durable idempotency; do not retry an uncertain start.
+
+## Integration Hub
+
+[Integration catalog](../integrations/README.md) — REST, MCP, Python, n8n and [Make HTTP configuration](../integrations/make/README.md), with transparent validation status. The Make recipe passed static checks; it is not an importable blueprint or a tested native connector.
