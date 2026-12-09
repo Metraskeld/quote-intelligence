@@ -71,3 +71,7 @@ This is an integration recipe, not a claim of end-to-end testing in every MCP cl
 ## Agentic payments readiness
 
 [Prepaid-token guide and Budget Guard](../integrations/payments/README.md) — local persistent comparison-budget reservations, duplicate-start prevention and resume-only retrieval. Limited Actor permissions and pay-per-event pricing were verified; 15 offline tests passed. No live prepaid transaction or settlement has been validated.
+
+## MCP discovery starter kit
+
+[VS Code and Cursor configuration examples](../integrations/mcp/README.md) — discovery-only access to the existing Apify MCP server. Inspect Quote Intelligence before authorizing any paid execution. Editor import and authentication remain untested.
