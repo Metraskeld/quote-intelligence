@@ -1,11 +1,11 @@
 <div align="center">
-<img src="https://metraskeld.pages.dev/brand-icon.png" width="88" alt="Metraskeld logo" />
+<img src="https://metraskeld.com/brand-icon.png" width="88" alt="Metraskeld logo" />
 
 # Quote Intelligence
 
 **Supplier quote comparison & arithmetic audit for AI agents**
 
-[Try on Apify](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence) · [Developer guide](https://metraskeld.pages.dev/developers) · [Metraskeld](https://github.com/Metraskeld)
+[Try on Apify](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence) · [Developer guide](https://metraskeld.com/developers) · [Metraskeld](https://github.com/Metraskeld)
 
 </div>
 
