@@ -9,10 +9,8 @@ Choose the integration that fits your workflow. All paths use the same public Qu
 | Python | [Client, tests and guide](python/README.md) | 14 offline unit tests and fictional input preflight passed |
 | n8n | [Three JSON workflow templates](n8n/README.md) | 21 offline logic/structure checks; import and live execution pending |
 | Make | [HTTP configuration recipe](make/README.md) | 12 static checks; actual scenario configuration and execution pending |
-
 | LangChain | [Reference adapter](agents/README.md) | Shared offline logic tested; framework runtime pending |
 | CrewAI | [Reference adapter](agents/README.md) | Shared offline logic tested; framework runtime pending |
-
 | Agentic payments | [Budget Guard and prepaid-token guide](payments/README.md) | Permission compatibility verified; 15 local tests; live payment pending |
 
 No integration requires a Metraskeld subscription outside Apify. Review current [pricing](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence/pricing) and your own platform charges. The documented price is USD 0.05 per eligible verified comparison; additional storage and other platform fees may apply.
