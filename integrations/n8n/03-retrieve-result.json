@@ -1,0 +1,260 @@
+{
+  "name": "Metraskeld | 03 Retrieve existing comparison",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "4a100000-0000-4000-8000-000000000001",
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "name": "Run ID input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const run_id = 'REPLACE_WITH_EXISTING_RUN_ID';\nif (run_id === 'REPLACE_WITH_EXISTING_RUN_ID' || !/^[A-Za-z0-9_-]{1,128}$/.test(run_id)) throw Error('Enter an existing Metraskeld run ID.');\nreturn [{json:{run_id}}];"
+      },
+      "retryOnFail": false,
+      "id": "4a100000-0000-4000-8000-000000000002",
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "name": "Get run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $json.run_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Select your own Header Auth credential (Authorization: Bearer <token>) in n8n. Do not embed secrets.",
+      "id": "4a100000-0000-4000-8000-000000000003",
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "name": "Validate run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r = $input.first().json.data;\nconst id = $('Run ID input').first().json.run_id;\nif (!r || r.id !== id || r.actId !== 'stsgs7sqvZF9Hj9R1') throw Error('Unexpected Actor or run ID.');\nif (r.status !== 'SUCCEEDED') throw Error('Run status: '+String(r.status)+'. Check the same run again later if still running. Never start automatically.');\nif (![r.defaultDatasetId,r.defaultKeyValueStoreId].every(v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v))) throw Error('Missing storage IDs.');\nreturn [{json:{run_id:id,dataset_id:r.defaultDatasetId,store_id:r.defaultKeyValueStoreId}}];"
+      },
+      "retryOnFail": false,
+      "id": "4a100000-0000-4000-8000-000000000004",
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "name": "Get dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/datasets/' + $json.dataset_id + '/items?limit=2' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "notes": "Select your own Header Auth credential (Authorization: Bearer <token>) in n8n. Do not embed secrets.",
+      "id": "4a100000-0000-4000-8000-000000000005",
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "name": "Validate dataset",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const b = $input.first().json.body;\nif (!Array.isArray(b) || b.length !== 1 || !b[0] || typeof b[0] !== 'object' || typeof b[0].agent_result?.status !== 'string') throw Error('Unexpected dataset. Reconcile the existing run.');\nreturn [{json:{result:b[0]}}];"
+      },
+      "retryOnFail": false,
+      "id": "4a100000-0000-4000-8000-000000000006",
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "name": "Get billing receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/' + $('Validate run').first().json.store_id + '/records/METRASKELD_BILLING_RECEIPT' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Select your own Header Auth credential (Authorization: Bearer <token>) in n8n. Do not embed secrets.",
+      "id": "4a100000-0000-4000-8000-000000000007",
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "name": "Human review only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const receipt = $input.first().json;\nif (!receipt || typeof receipt !== 'object' || Array.isArray(receipt) || !Object.keys(receipt).length) throw Error('Missing or invalid billing receipt. Check account usage.');\nreturn [{json:{run_id:$('Validate run').first().json.run_id,result:$('Validate dataset').first().json.result,billing_receipt:receipt,human_review_required:true,billing_settlement_verified:false}}];"
+      },
+      "retryOnFail": false,
+      "id": "4a100000-0000-4000-8000-000000000008",
+      "position": [
+        1680,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run ID input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ID input": {
+      "main": [
+        [
+          {
+            "node": "Get run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get run": {
+      "main": [
+        [
+          {
+            "node": "Validate run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate run": {
+      "main": [
+        [
+          {
+            "node": "Get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset": {
+      "main": [
+        [
+          {
+            "node": "Validate dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate dataset": {
+      "main": [
+        [
+          {
+            "node": "Get billing receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get billing receipt": {
+      "main": [
+        [
+          {
+            "node": "Human review only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
