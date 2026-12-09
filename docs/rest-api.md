@@ -34,3 +34,7 @@ curl -H "Authorization: Bearer $APIFY_TOKEN" \
 Inspect the returned agent_result, audit, completeness and decision status. For the fictional example, expect CONCLUANT and selected_offer_index 2. Do not treat SUCCEEDED or SDK_RECORDED as proof of commercial settlement; check account usage. Never purchase automatically.
 
 This recipe has not been executed against production as part of this documentation publication. Use the current Apify API docs and review storage access settings before submitting real data.
+
+## Python reference integration
+
+[Python client and offline tests](../integrations/python/README.md) — standard-library example with a no-network dry run, explicit spending approval, a local run journal and resume-only result retrieval. Tested locally with mocked responses; live paid execution is not yet validated.
