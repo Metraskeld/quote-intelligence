@@ -19,4 +19,4 @@ Start with fictional structured quotes. Authorize a paid run explicitly, keep it
 
 These are reference resources, not certifications or native marketplace connectors.
 
-[Product](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence) · [Website](https://metraskeld.pages.dev/) · [Fictional JSON](../examples/quotes.json)
+[Product](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence) · [Website](https://metraskeld.com/) · [Fictional JSON](../examples/quotes.json)
