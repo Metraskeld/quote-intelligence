@@ -60,3 +60,7 @@ Use the [Actor issue channel](https://apify.com/hushed_saddlebag/metraskeld-quot
 ## Python reference integration
 
 [Python client and offline tests](integrations/python/README.md) — standard-library example with a no-network dry run, explicit spending approval, a local run journal and resume-only result retrieval. Tested locally with mocked responses; live paid execution is not yet validated.
+
+## n8n reference workflows
+
+[Importable JSON templates and guide](integrations/n8n/README.md) — offline preflight, manual paid start disabled by default, and GET-only retrieval for an existing run. Offline logic and structure checked; actual n8n import and end-to-end execution remain unvalidated. Manual approval is not durable idempotency; do not retry an uncertain start.
