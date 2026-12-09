@@ -13,7 +13,7 @@
 
 Compare 2–5 structured supplier offers against a purchase request. Detect missing lines, audit declared totals and return machine-readable decision guidance instead of guessing. Keep human approval in the loop.
 
-**Fictional demo:** EUR 1,300 vs EUR 1,170 before VAT → EUR 130 potential savings (10%). Not a customer case or guaranteed saving.
+**Fictional demo:** USD 1,300 vs USD 1,170 before tax → USD 130 potential savings (10%), assuming comparable offers. Not a customer case or guaranteed saving.
 
 | Scenario | Expected result |
 | --- | --- |
