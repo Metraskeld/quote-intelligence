@@ -33,3 +33,7 @@ The n8n Creator Hub requires a creator account and template review. Read the cur
 - https://community.n8n.io/t/about-the-built-with-n8n-category/3411
 
 [Technical workflow pattern: separate preflight, comparison and human review](../../../docs/quote-validation-pattern.md).
+
+## Revised tutorial for creator review
+
+[Supplier quote readiness tutorial](supplier-quote-readiness-tutorial.json) expands the original preflight into seven functional nodes and five documentation notes. It checks each normalized offer against the requested references, quantities and units, flags invalid price fields, and creates a per-supplier correction checklist. The default fictional missing-line scenario produces CORRECTIONS_REQUIRED; selecting clean produces READY_FOR_REVIEW. Neither result certifies a price audit or supplier recommendation. No API credentials, network requests or paid operations. Local JavaScript checks passed for both scenarios; isolated n8n runtime validation is recorded in the private development repository. Catalog acceptance remains pending.
