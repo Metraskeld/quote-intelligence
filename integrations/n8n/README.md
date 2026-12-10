@@ -37,7 +37,7 @@ The final output includes the structured comparison and billing receipt, with hu
 
 ## Validation and limitations
 
-21 offline checks passed on the JavaScript logic and workflow structure, including blocked default approval, currency mismatch, invalid run/storage IDs, unexpected Actor/status, empty dataset, missing receipt, and GET-only retrieval. Actual n8n import, credential binding and end-to-end execution have not yet been tested in an n8n instance. No paid Actor run was performed for these templates.
+21 offline checks passed on the JavaScript logic and workflow structure, including blocked default approval, currency mismatch, invalid run/storage IDs, unexpected Actor/status, empty dataset, missing receipt, and GET-only retrieval. The exact public 01-dry-run.json workflow (Git blob a6c32733c9d422004dd0229edad233dc287c7b3e) was imported and executed successfully in n8n 3.4.1 on 2026-12-10 in a network-disabled container; only its test workflow ID was assigned. Output confirmed PASSED, USD, two offers, zero network requests and full_actor_validation=false. The 02 and 03 workflows, actual credential binding and live paid execution remain unvalidated in n8n. No paid Actor run was performed for these templates.
 
 Structured quotes only (2–5 offers, one USD/EUR/GBP currency, recoverable VAT). No PDF/OCR ingestion, supplier discovery, currency conversion or automatic purchases.
 
