@@ -7,7 +7,7 @@ Choose the integration that fits your workflow. All paths use the same public Qu
 | REST API | [Quickstart](../docs/rest-api.md) | Documented live endpoints; recipe not retested end to end |
 | MCP | [Agent quickstart](../docs/agent-quickstart.md) | Live search and Actor details verified; paid execution not retested |
 | Python | [Client, tests and guide](python/README.md) | 14 offline unit tests and fictional input preflight passed |
-| n8n | [Three JSON workflow templates](n8n/README.md) | 21 offline logic/structure checks; import and live execution pending |
+| n8n | [Three JSON workflow templates](n8n/README.md) | 21 offline logic/structure checks; offline template 01 imported and executed in n8n 3.4.1; templates 02/03 and live execution pending |
 | Make | [HTTP configuration recipe](make/README.md) | 12 static checks; actual scenario configuration and execution pending |
 | LangChain | [Reference adapter](agents/README.md) | Shared offline logic tested; framework runtime pending |
 | CrewAI | [Reference adapter](agents/README.md) | Shared offline logic tested; framework runtime pending |
