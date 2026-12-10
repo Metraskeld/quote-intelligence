@@ -21,6 +21,20 @@ Compare 2–5 structured supplier offers against a purchase request. Detect miss
 | [Missing item](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence/examples/detect-missing-quote-items) | PARTIEL |
 | [Equal totals](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence/examples/compare-equal-price-quotes) | EX_AEQUO_PRIX |
 
+## n8n procurement workflow starter kit
+
+Import the three documented JSON workflows using built-in n8n nodes. Start with fictional data, then evaluate the separately priced API only after explicit cost approval.
+
+| Stage | Workflow | Validation |
+| --- | --- | --- |
+| 1. Prepare | [Supplier quote readiness](integrations/n8n/catalog/supplier-quote-readiness-tutorial.json) | Two fictional scenarios executed in n8n 3.4.1; submitted for human review |
+| 2. Compare | [Comparison and audit](integrations/n8n/catalog/supplier-quote-comparison-audit.json) | Original import and six mocked-HTTP cases passed in n8n 3.4.1; authenticated execution not verified |
+| 3. Review | [Procurement decision and reporting](integrations/n8n/catalog/procurement-decision-reporting.json) | Nine local checks and offline default workflow execution passed in n8n 3.4.1 |
+
+[Workflow guides and limitations](integrations/n8n/catalog/README.md) · [Agency evaluation](docs/agency-evaluation.md)
+
+Templates are available on GitHub, not yet approved listings in the n8n catalog. The native connector is a separate private candidate. The templates do not authorize purchases, provide durable distributed deduplication or certify billing settlement.
+
 ## AI agent discovery
 
 [AI agent quickstart](docs/agent-quickstart.md) — discover the Actor without running it, inspect the live schema, approve a spending cap, and retrieve results safely via MCP or REST.
