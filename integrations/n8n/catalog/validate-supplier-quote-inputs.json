@@ -1,0 +1,116 @@
+{
+  "name": "Validate structured supplier quote inputs before comparison",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "4a100000-0000-4000-8000-000000000001",
+      "position": [
+        0,
+        340
+      ]
+    },
+    {
+      "name": "Validate fictional input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function validate(d) {\n if (!d || typeof d !== 'object' || !d.demande || !Array.isArray(d.devis) || d.devis.length < 2 || d.devis.length > 5) throw Error('Expected one purchase request and 2–5 structured quotes.');\n const c = d.demande.devise;\n if (!['USD','EUR','GBP'].includes(c) || d.devis.some(q => !q || q.devise !== c)) throw Error('Use one supported currency for all offers.');\n if (d.demande.tva_recuperable !== true) throw Error('Only recoverable VAT purchases supported.');\n if (!Array.isArray(d.demande.lignes) || !d.demande.lignes.length || d.devis.some(q => !Array.isArray(q.lignes))) throw Error('Structured quote lines required.');\n return d;\n}\nconst data = {\n  \"demande\": {\n    \"client\": \"FICTIONAL DEMO BUYER\",\n    \"devise\": \"USD\",\n    \"tva_recuperable\": true,\n    \"lignes\": [\n      {\n        \"reference\": \"REF-ALPHA\",\n        \"description\": \"Demo item 1\",\n        \"quantite\": \"10\",\n        \"unite\": \"piece\"\n      },\n      {\n        \"reference\": \"REF-BETA\",\n        \"description\": \"Demo item 2\",\n        \"quantite\": \"5\",\n        \"unite\": \"piece\"\n      }\n    ]\n  },\n  \"devis\": [\n    {\n      \"fournisseur\": \"FICTIONAL SUPPLIER 1\",\n      \"devis_id\": \"A-001\",\n      \"date\": \"2026-11-20\",\n      \"valable_jusquau\": \"2035-12-31\",\n      \"devise\": \"USD\",\n      \"livraison_ht\": \"200\",\n      \"delai_jours\": \"7\",\n      \"total_ht_annonce\": \"1300\",\n      \"remise_non_prise_en_compte\": false,\n      \"lignes\": [\n        {\n          \"reference\": \"REF-ALPHA\",\n          \"quantite\": \"10\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"100\",\n          \"description\": \"Demo item 1\"\n        },\n        {\n          \"reference\": \"REF-BETA\",\n          \"quantite\": \"5\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"20\",\n          \"description\": \"Demo item 2\"\n        }\n      ]\n    },\n    {\n      \"fournisseur\": \"FICTIONAL SUPPLIER 2\",\n      \"devis_id\": \"B-002\",\n      \"date\": \"2026-11-20\",\n      \"valable_jusquau\": \"2035-12-31\",\n      \"devise\": \"USD\",\n      \"livraison_ht\": \"0\",\n      \"delai_jours\": \"5\",\n      \"total_ht_annonce\": \"1170\",\n      \"remise_non_prise_en_compte\": false,\n      \"lignes\": [\n        {\n          \"reference\": \"REF-ALPHA\",\n          \"quantite\": \"10\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"108\",\n          \"description\": \"Demo item 1\"\n        },\n        {\n          \"reference\": \"REF-BETA\",\n          \"quantite\": \"5\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"18\",\n          \"description\": \"Demo item 2\"\n        }\n      ]\n    }\n  ],\n  \"response_language\": \"en\"\n};\nvalidate(data);\nreturn [{json:{preflight:'PASSED',currency:data.demande.devise,offers:data.devis.length,network_requests:0,full_actor_validation:false}}];"
+      },
+      "retryOnFail": false,
+      "id": "4a100000-0000-4000-8000-000000000002",
+      "position": [
+        300,
+        340
+      ]
+    },
+    {
+      "id": "4a100000-0000-4000-8000-000000000003",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -100
+      ],
+      "parameters": {
+        "content": "## Validate supplier quote inputs\nCheck the basic structure of 2–5 normalized supplier offers before a procurement comparison. This workflow uses fictional USD quotes, runs locally and needs no API token.\n\n**Setup:** Import the workflow, open the validation Code node and review the example. Execute the workflow manually. Replace the example object with your own normalized, non-confidential test data when ready.\n\nThis is a structural preflight, not a price audit or supplier recommendation.",
+        "width": 640,
+        "height": 300,
+        "color": 4
+      }
+    },
+    {
+      "id": "4a100000-0000-4000-8000-000000000004",
+      "name": "Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -90,
+        230
+      ],
+      "parameters": {
+        "content": "### 1. Run manually\nNo schedule or webhook. Start with the fictional example.",
+        "width": 230,
+        "height": 240,
+        "color": 7
+      }
+    },
+    {
+      "id": "4a100000-0000-4000-8000-000000000005",
+      "name": "Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        230
+      ],
+      "parameters": {
+        "content": "### 2. Inspect preflight\nChecks offer count, supported currency consistency, recoverable VAT and line-array structure.\n\nExpected: `PASSED`, USD, 2 offers. Invalid input stops execution.",
+        "width": 340,
+        "height": 350,
+        "color": 7
+      }
+    },
+    {
+      "id": "4a100000-0000-4000-8000-000000000006",
+      "name": "Next steps",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        650
+      ],
+      "parameters": {
+        "content": "## Review the output\n`network_requests: 0` and `full_actor_validation: false` describe this local check. A pass does not establish arithmetic accuracy, completeness or comparability.\n\nFor an actual comparison, use a separately reviewed service or workflow with its own pricing and credential controls. Never trigger purchases automatically.",
+        "width": 660,
+        "height": 220,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate fictional input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
