@@ -31,3 +31,5 @@ The n8n Creator Hub requires a creator account and template review. Read the cur
 - https://creators.n8n.io/dashboard
 - https://n8n.io/creators
 - https://community.n8n.io/t/about-the-built-with-n8n-category/3411
+
+[Technical workflow pattern: separate preflight, comparison and human review](../../../docs/quote-validation-pattern.md).
