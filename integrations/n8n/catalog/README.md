@@ -40,4 +40,4 @@ The n8n Creator Hub requires a creator account and template review. Read the cur
 
 ## Comparison and audit tutorial (candidate 02)
 
-[Guide and workflow](COMPARISON_GUIDE.md) — a manual three-mode workflow with fictional demonstration, cost-approved start and read-only retrieval. Twelve mocked scenarios passed locally. This candidate is not yet submitted to n8n; actual authenticated API usage is not validated.
+[Guide and workflow](COMPARISON_GUIDE.md) — a manual three-mode workflow with fictional demonstration, cost-approved start and read-only retrieval. Twelve mocked scenarios passed locally; original import and six runtime cases with mocked HTTP responses passed in n8n 3.4.1 on 2026-12-10. Submission is pending the first template's review. Actual authenticated API usage is not validated.
