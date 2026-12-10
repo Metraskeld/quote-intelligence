@@ -42,3 +42,7 @@ The final output includes the structured comparison and billing receipt, with hu
 Structured quotes only (2–5 offers, one USD/EUR/GBP currency, recoverable VAT). No PDF/OCR ingestion, supplier discovery, currency conversion or automatic purchases.
 
 [Live Actor](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence) · [REST API guide](../../docs/rest-api.md) · [Agent quickstart](../../docs/agent-quickstart.md)
+
+## Documented catalog candidate
+
+[Supplier quote input validation template](catalog/README.md) — a credential-free annotated version of the tested offline workflow. Candidate for creator review, not an approved catalog listing.
