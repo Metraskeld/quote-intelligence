@@ -45,4 +45,4 @@ Structured quotes only (2–5 offers, one USD/EUR/GBP currency, recoverable VAT)
 
 ## Documented catalog candidate
 
-[Supplier quote input validation template](catalog/README.md) — a credential-free annotated version of the tested offline workflow. Candidate for creator review, not an approved catalog listing.
+[Supplier quote input validation template](catalog/README.md) — a credential-free annotated version, independently imported and executed successfully in n8n 3.4.1 with the network disabled. Canvas review and creator submission remain pending; not an approved catalog listing.
