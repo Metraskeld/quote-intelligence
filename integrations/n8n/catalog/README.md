@@ -1,0 +1,33 @@
+# Workflow catalog — supplier quote input validation
+
+## Template: Validate structured supplier quote inputs before comparison
+
+[Download the documented workflow JSON](validate-supplier-quote-inputs.json).
+
+This is a catalog candidate, not an accepted n8n listing. It requires only built-in Manual Trigger, Code and Sticky Note nodes. It contains no credentials, HTTP requests, schedule, webhook or paid operation.
+
+### Suggested catalog description
+
+Prepare normalized supplier quotes for a procurement comparison before sending them to any downstream service. This workflow checks the number of offers, supported currency consistency, recoverable VAT and the presence of structured line arrays. It returns a small readiness report using a fictional USD example.
+
+**Who is it for?** Procurement automation developers, RFQ integrators and agencies that already receive structured quotation data.
+
+**Setup:** Import the JSON into n8n. Open the validation Code node and inspect the fictional input object. Execute the workflow manually. Replace the example with normalized non-confidential test input when ready.
+
+**Expected output:** preflight PASSED, currency USD, two offers, zero network requests and full_actor_validation false. Invalid structural input throws an error. This basic preflight does not certify price arithmetic, completeness, equivalence or a supplier recommendation.
+
+**Requirements:** An existing n8n installation with the built-in Code node. No custom nodes, external services or API credentials are required. Hosting costs are separate.
+
+### Validation record
+
+The original 01-dry-run.json (blob a6c32733c9d422004dd0229edad233dc287c7b3e) was imported and executed in n8n 3.4.1 on 2026-12-10. This annotated variant preserves its executable Code node parameters, connections and settings; the title, canvas positions and four explanatory sticky notes are new. Static checks passed. The annotated variant needs its own runtime and visual check before catalog submission.
+
+For an actual comparison, see the [agency evaluation guide](../../../docs/agency-evaluation.md) and [manual HTTP workflows](../README.md). These are separate from the free preflight and may incur Apify charges. The native connector is still private.
+
+### Submission
+
+The n8n Creator Hub requires a creator account and template review. Read the current submission rules in the portal before uploading. Keep the submitted content educational and disclose any product affiliation. Do not claim marketplace acceptance until confirmed.
+
+- https://creators.n8n.io/dashboard
+- https://n8n.io/creators
+- https://community.n8n.io/t/about-the-built-with-n8n-category/3411
