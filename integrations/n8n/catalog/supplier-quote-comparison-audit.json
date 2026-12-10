@@ -1,0 +1,616 @@
+{
+  "name": "Compare supplier quotes with Metraskeld and review audit results",
+  "active": false,
+  "nodes": [
+    {
+      "id": "6a100000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        500
+      ],
+      "parameters": {}
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000002",
+      "name": "Choose mode and review cost",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        500
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// demo: fictional report (no network); start: one new paid run; retrieve: existing run only.\nconst mode = 'demo';\nconst approved = false;\nconst existing_run_id = '';\nconst demo_status = 'CONCLUANT'; // CONCLUANT, EX_AEQUO_PRIX, PARTIEL\nconst input = {\n  \"demande\": {\n    \"client\": \"FICTIONAL DEMO BUYER\",\n    \"devise\": \"USD\",\n    \"tva_recuperable\": true,\n    \"lignes\": [\n      {\n        \"reference\": \"REF-ALPHA\",\n        \"description\": \"Demo item 1\",\n        \"quantite\": \"10\",\n        \"unite\": \"piece\"\n      },\n      {\n        \"reference\": \"REF-BETA\",\n        \"description\": \"Demo item 2\",\n        \"quantite\": \"5\",\n        \"unite\": \"piece\"\n      }\n    ]\n  },\n  \"devis\": [\n    {\n      \"fournisseur\": \"FICTIONAL SUPPLIER 1\",\n      \"devis_id\": \"A-001\",\n      \"date\": \"2026-11-20\",\n      \"valable_jusquau\": \"2035-12-31\",\n      \"devise\": \"USD\",\n      \"livraison_ht\": \"200\",\n      \"delai_jours\": \"7\",\n      \"total_ht_annonce\": \"1300\",\n      \"remise_non_prise_en_compte\": false,\n      \"lignes\": [\n        {\n          \"reference\": \"REF-ALPHA\",\n          \"quantite\": \"10\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"100\",\n          \"description\": \"Demo item 1\"\n        },\n        {\n          \"reference\": \"REF-BETA\",\n          \"quantite\": \"5\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"20\",\n          \"description\": \"Demo item 2\"\n        }\n      ]\n    },\n    {\n      \"fournisseur\": \"FICTIONAL SUPPLIER 2\",\n      \"devis_id\": \"B-002\",\n      \"date\": \"2026-11-20\",\n      \"valable_jusquau\": \"2035-12-31\",\n      \"devise\": \"USD\",\n      \"livraison_ht\": \"0\",\n      \"delai_jours\": \"5\",\n      \"total_ht_annonce\": \"1170\",\n      \"remise_non_prise_en_compte\": false,\n      \"lignes\": [\n        {\n          \"reference\": \"REF-ALPHA\",\n          \"quantite\": \"10\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"108\",\n          \"description\": \"Demo item 1\"\n        },\n        {\n          \"reference\": \"REF-BETA\",\n          \"quantite\": \"5\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"18\",\n          \"description\": \"Demo item 2\"\n        }\n      ]\n    }\n  ],\n  \"response_language\": \"en\"\n};\nif(!['demo','start','retrieve'].includes(mode)) throw Error('Unsupported mode.');\nif(mode==='start' && (approved!==true || existing_run_id!=='')) throw Error('Start blocked: explicit approval and an empty existing run ID required. Never retry an uncertain start.');\nif(mode==='retrieve' && (!/^[A-Za-z0-9]{1,128}$/.test(existing_run_id))) throw Error('Retrieve requires an existing Metraskeld run ID.');\nif(!['CONCLUANT','EX_AEQUO_PRIX','PARTIEL'].includes(demo_status))throw Error('Unsupported demo status.');\nreturn [{json:{mode,approved,existing_run_id,demo_status,input}}];"
+      }
+    },
+    {
+      "id": "6a100000-0000-4000-8000-000000000003",
+      "name": "Offline demo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6b100000-0000-4000-8000-000000000003",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "demo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000004",
+      "name": "Load fictional comparison response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const status=$input.first().json.demo_status;\n// Illustrative fixture, not a captured API response or live comparison.\nreturn [{json:{source:'FICTIONAL_DEMO',run_id:null,result:{agent_result:{status},all_offers_comparable:status!=='PARTIEL',selected_offer_index:status==='CONCLUANT'?2:null,can_auto_purchase:false,independent_audit:{illustrative_only:true}},billing_receipt:null}}];"
+      }
+    },
+    {
+      "id": "6a100000-0000-4000-8000-000000000005",
+      "name": "Start new comparison?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6b100000-0000-4000-8000-000000000005",
+              "leftValue": "={{ $json.mode }}",
+              "rightValue": "start",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000006",
+      "name": "Check approved input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        380
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const c=$input.first().json;\nif(c.mode!=='start'||c.approved!==true||c.existing_run_id!=='')throw Error('Paid start not approved.');\nconst validate=($input)=>{const d=$input.first().json;\nconst obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);\nconst text=x=>typeof x==='string'&&x.trim().length>0;\nconst positive=x=>(typeof x==='number'||typeof x==='string')&&/^\\d+(\\.\\d+)?$/.test(String(x))&&Number.isFinite(Number(x))&&Number(x)>0;\nif(!obj(d.demande)||!Array.isArray(d.devis)||d.devis.length<2||d.devis.length>5) throw Error('One request and 2–5 quotes required.');\nconst r=d.demande;\nif(!['USD','EUR','GBP'].includes(r.devise)||r.tva_recuperable!==true)throw Error('Supported currency and recoverable VAT required.');\nif(!Array.isArray(r.lignes)||!r.lignes.length)throw Error('Requested lines required.');\nconst seen=new Set();\nfor(const l of r.lignes){if(!obj(l)||!text(l.reference)||!text(l.unite)||!positive(l.quantite))throw Error('Invalid requested reference, unit or quantity.');const k=l.reference.trim();if(seen.has(k))throw Error('Duplicate requested reference: '+k);seen.add(k);}\nreturn [{json:{request:r,quotes:d.devis}}];\n};\nconst inspect=($input)=>{const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);\nconst text=x=>typeof x==='string'&&x.trim().length>0;\nconst number=(x,positive=false)=>(typeof x==='number'||typeof x==='string')&&/^\\d+(\\.\\d+)?$/.test(String(x))&&Number.isFinite(Number(x))&&(positive?Number(x)>0:Number(x)>=0);\nreturn $input.all().map(({json:{request,quote,offer_index}})=>{\n const issues=[];const add=(code,reference=null)=>issues.push({code,reference});\n const q=obj(quote)?quote:{};\n if(!text(q.fournisseur))add('MISSING_SUPPLIER');\n if(q.devise!==request.devise)add('CURRENCY_MISMATCH');\n if(!number(q.livraison_ht))add('INVALID_DELIVERY_CHARGE');\n if(!number(q.total_ht_annonce))add('INVALID_DECLARED_TOTAL');\n if(!Array.isArray(q.lignes)||!q.lignes.length)add('MISSING_QUOTE_LINES');\n const index=new Map(), requested=new Set(request.lignes.map(l=>l.reference.trim()));\n for(const line of Array.isArray(q.lignes)?q.lignes:[]){\n  if(!obj(line)||!text(line.reference)){add('INVALID_REFERENCE');continue;}\n  const key=line.reference.trim();\n  if(index.has(key))add('DUPLICATE_REFERENCE',key);else index.set(key,line);\n  if(!requested.has(key))add('UNREQUESTED_REFERENCE',key);\n  if(!text(line.unite))add('INVALID_UNIT',key);\n  if(!number(line.quantite,true))add('INVALID_QUANTITY',key);\n  if(!number(line.prix_unitaire_ht))add('INVALID_UNIT_PRICE',key);\n }\n for(const r of request.lignes){const k=r.reference.trim(),l=index.get(k);if(!l){add('MISSING_REQUESTED_REFERENCE',k);continue;}if(text(l.unite)&&l.unite.trim()!==r.unite.trim())add('UNIT_MISMATCH',k);if(number(l.quantite,true)&&Number(l.quantite)!==Number(r.quantite))add('QUANTITY_MISMATCH',k);}\n return {json:{offer_index,supplier:text(q.fournisseur)?q.fournisseur:'UNKNOWN',currency:request.devise,issues,ready:issues.length===0}};\n});\n};\nconst checked=validate({first:()=>({json:c.input})})[0].json;\nconst items=checked.quotes.map((quote,i)=>({json:{request:checked.request,quote,offer_index:i+1}}));\nconst defects=inspect({all:()=>items}).map(i=>i.json).filter(i=>!i.ready);\nif(defects.length)throw Error('Correct structural quote issues before starting: '+JSON.stringify(defects.map(d=>({offer_index:d.offer_index,issues:d.issues}))));\nreturn [{json:c.input}];"
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "notes": "Select your own Header Auth credential in n8n. Never embed a token.",
+      "id": "6a100000-0000-4000-8000-000000000007",
+      "name": "Start capped comparison",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        380
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/hushed_saddlebag~metraskeld-quote-intelligence/runs?maxTotalChargeUsd=0.05&restartOnError=false&waitForFinish=0",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000008",
+      "name": "Record run ID and stop",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        380
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r=$input.first().json.data;\nif(!r||r.actId!=='stsgs7sqvZF9Hj9R1'||typeof r.id!=='string'||!/^[A-Za-z0-9]{1,128}$/.test(r.id)||typeof r.status!=='string')throw Error('Uncertain start. Reconcile Apify run history; never retry automatically.');\nreturn [{json:{source:'APIFY_START',run_id:r.id,platform_status:r.status,eligible_event_cap_usd:0.05,billing_settlement_verified:false,next_action:'Save this run ID outside n8n, reset approval, switch to retrieve mode. Never replay a start after an uncertain response.'}}];"
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000009",
+      "name": "Use existing run ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        850
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const c=$input.first().json;if(c.mode!=='retrieve'||typeof c.existing_run_id!=='string'||!/^[A-Za-z0-9]{1,128}$/.test(c.existing_run_id))throw Error('Existing run ID required.');return [{json:{run_id:c.existing_run_id}}];"
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "notes": "Select your own Header Auth credential in n8n. Never embed a token.",
+      "id": "6a100000-0000-4000-8000-000000000010",
+      "name": "Get run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        850
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $json.run_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000011",
+      "name": "Validate run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        850
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r = $input.first().json.data;\nconst id = $('Use existing run ID').first().json.run_id;\nif (!r || r.id !== id || r.actId !== 'stsgs7sqvZF9Hj9R1') throw Error('Unexpected Actor or run ID.');\nif (r.status !== 'SUCCEEDED') throw Error('Run status: '+String(r.status)+'. Check the same run again later if still running. Never start automatically.');\nif (![r.defaultDatasetId,r.defaultKeyValueStoreId].every(v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v))) throw Error('Missing storage IDs.');\nreturn [{json:{run_id:id,dataset_id:r.defaultDatasetId,store_id:r.defaultKeyValueStoreId}}];"
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "notes": "Select your own Header Auth credential in n8n. Never embed a token.",
+      "id": "6a100000-0000-4000-8000-000000000012",
+      "name": "Get dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        850
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/datasets/' + $json.dataset_id + '/items?limit=2' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "fullResponse": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000013",
+      "name": "Validate dataset",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        850
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const b = $input.first().json.body;\nif (!Array.isArray(b) || b.length !== 1 || !b[0] || typeof b[0] !== 'object' || typeof b[0].agent_result?.status !== 'string') throw Error('Unexpected dataset. Reconcile the existing run.');\nreturn [{json:{result:b[0]}}];"
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "notes": "Select your own Header Auth credential in n8n. Never embed a token.",
+      "id": "6a100000-0000-4000-8000-000000000014",
+      "name": "Get billing receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        850
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.apify.com/v2/key-value-stores/' + $('Validate run').first().json.store_id + '/records/METRASKELD_BILLING_RECEIPT' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000015",
+      "name": "Collect result and receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        850
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const receipt=$input.first().json;if(!receipt||typeof receipt!=='object'||Array.isArray(receipt)||!Object.keys(receipt).length)throw Error('Missing receipt; check account usage.');\nreturn [{json:{source:'APIFY_RESULT',run_id:$('Validate run').first().json.run_id,result:$('Validate dataset').first().json.result,billing_receipt:receipt}}];"
+      }
+    },
+    {
+      "retryOnFail": false,
+      "onError": "stopWorkflow",
+      "id": "6a100000-0000-4000-8000-000000000016",
+      "name": "Prepare human review report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const d=$input.first().json;const r=d.result;const status=r?.agent_result?.status;\nif(!['FICTIONAL_DEMO','APIFY_RESULT'].includes(d.source)||typeof status!=='string')throw Error('Unexpected result envelope.');\nconst comparable=r.all_offers_comparable===true;\nconst ix=r.selected_offer_index;\nconst validIndex=Number.isInteger(ix)&&ix>=1&&ix<=5;\nconst candidate=status==='CONCLUANT'&&comparable&&validIndex?ix:null;\nconst review_action=candidate!==null?'REVIEW_LOWEST_COMPARABLE_OFFER':status==='EX_AEQUO_PRIX'?'REVIEW_PRICE_TIE_NO_WINNER':status==='PARTIEL'?'REQUEST_CLARIFICATION_NO_WINNER':'REVIEW_RESULT_NO_WINNER';\nreturn [{json:{source:d.source,run_id:d.run_id,business_status:status,all_offers_comparable:comparable,candidate_offer_index:candidate,review_action,independent_audit:r.independent_audit??null,human_review_required:true,can_auto_purchase:false,billing_settlement_verified:false,raw_result:r,billing_receipt:d.billing_receipt}}];"
+      }
+    },
+    {
+      "id": "6a100000-0000-4000-8000-000000000017",
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -100
+      ],
+      "parameters": {
+        "content": "## Supplier quote comparison with human review\nThree modes: **demo** (fictional response, default), **start** (paid, deliberate approval), **retrieve** (existing run only). Keep the workflow manual and inactive. Use the same normalized 2–5 quote input in USD, EUR or GBP with recoverable VAT.\n\n[Current Actor pricing](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence/pricing) · [Integration guide](https://metraskeld.com/integrations)\n\nDemo does not call the comparison engine. Configure HTTP credentials only if needed; n8n may require them before running a workflow with HTTP nodes.",
+        "width": 640,
+        "height": 390,
+        "color": 4
+      }
+    },
+    {
+      "id": "6a100000-0000-4000-8000-000000000018",
+      "name": "Free demonstration",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        710,
+        -100
+      ],
+      "parameters": {
+        "content": "## 1. Explore a fictional report\nChange demo_status to CONCLUANT, EX_AEQUO_PRIX or PARTIEL. The local fixture is deliberately simplified and explicitly marked FICTIONAL_DEMO. No price calculation, real audit or paid event occurs.",
+        "width": 570,
+        "height": 320,
+        "color": 7
+      }
+    },
+    {
+      "id": "6a100000-0000-4000-8000-000000000019",
+      "name": "Paid start",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        990,
+        240
+      ],
+      "parameters": {
+        "content": "## 2. Start once, after review\nSelect start, review the exact input and current price, enable approved, and keep existing_run_id empty. Select your own Header Auth credential for the HTTP node. Event cap USD 0.05; storage and other platform fees may apply. Save the returned run ID externally and reset approval.\n\n**No durable deduplication:** never retry an uncertain POST, never execute a paid node in isolation or schedule this template. Reconcile run history first.",
+        "width": 850,
+        "height": 390,
+        "color": 3
+      }
+    },
+    {
+      "id": "6a100000-0000-4000-8000-000000000020",
+      "name": "Retrieve existing result",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        990,
+        690
+      ],
+      "parameters": {
+        "content": "## 3. Retrieve, do not restart\nSelect retrieve and supply the recorded run ID. Configure the same credential for all GET nodes. Verify Actor identity and successful run, fetch one dataset item and the separate receipt. If not successful, inspect the existing run rather than creating another. No POST in this branch.",
+        "width": 1720,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "6a100000-0000-4000-8000-000000000021",
+      "name": "Decision report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2750,
+        -100
+      ],
+      "parameters": {
+        "content": "## 4. Human review only\nThe report distinguishes a comparable candidate, a price tie and an incomplete comparison. It preserves raw evidence and never authorizes a purchase. Billing receipt is not settlement proof. Review technical equivalence, terms, privacy and account charges separately.",
+        "width": 490,
+        "height": 360,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Choose mode and review cost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose mode and review cost": {
+      "main": [
+        [
+          {
+            "node": "Offline demo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offline demo?": {
+      "main": [
+        [
+          {
+            "node": "Load fictional comparison response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Start new comparison?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load fictional comparison response": {
+      "main": [
+        [
+          {
+            "node": "Prepare human review report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start new comparison?": {
+      "main": [
+        [
+          {
+            "node": "Check approved input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Use existing run ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check approved input": {
+      "main": [
+        [
+          {
+            "node": "Start capped comparison",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start capped comparison": {
+      "main": [
+        [
+          {
+            "node": "Record run ID and stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use existing run ID": {
+      "main": [
+        [
+          {
+            "node": "Get run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get run": {
+      "main": [
+        [
+          {
+            "node": "Validate run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate run": {
+      "main": [
+        [
+          {
+            "node": "Get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset": {
+      "main": [
+        [
+          {
+            "node": "Validate dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate dataset": {
+      "main": [
+        [
+          {
+            "node": "Get billing receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get billing receipt": {
+      "main": [
+        [
+          {
+            "node": "Collect result and receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect result and receipt": {
+      "main": [
+        [
+          {
+            "node": "Prepare human review report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
