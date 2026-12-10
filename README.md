@@ -80,3 +80,7 @@ Use the [Actor issue channel](https://apify.com/hushed_saddlebag/metraskeld-quot
 ## MCP discovery starter kit
 
 [VS Code and Cursor configuration examples](integrations/mcp/README.md) — discovery-only access to the existing Apify MCP server. Inspect Quote Intelligence before authorizing any paid execution. Editor import and authentication remain untested.
+
+## Automation agency evaluation
+
+[Evaluate Metraskeld in a procurement workflow](docs/agency-evaluation.md) — free offline preflight, reviewed comparison, pilot acceptance criteria and integration contact. The native n8n connector remains a private development candidate; the HTTP reference workflows are available separately.
