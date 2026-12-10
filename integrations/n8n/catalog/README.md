@@ -20,7 +20,7 @@ Prepare normalized supplier quotes for a procurement comparison before sending t
 
 ### Validation record
 
-The original 01-dry-run.json (blob a6c32733c9d422004dd0229edad233dc287c7b3e) was imported and executed in n8n 3.4.1 on 2026-12-10. This annotated variant preserves its executable Code node parameters, connections and settings; the title, canvas positions and four explanatory sticky notes are new. Static checks passed. The annotated variant needs its own runtime and visual check before catalog submission.
+The original 01-dry-run.json (blob a6c32733c9d422004dd0229edad233dc287c7b3e) was imported and executed in n8n 3.4.1 on 2026-12-10. This annotated variant preserves its executable Code node parameters, connections and settings; the title, canvas positions and four explanatory sticky notes are new. Static checks passed. On 2026-12-10, the exact annotated workflow (blob af914d98053baf3ad1a8e7fde6e0c77725402479) was imported and executed in n8n 3.4.1 with the network disabled. Only the test workflow ID was assigned. All output assertions passed, including PASSED, USD, two offers, zero network requests and full_actor_validation=false. Visual review of the annotated canvas and Creator Hub review remain pending.
 
 For an actual comparison, see the [agency evaluation guide](../../../docs/agency-evaluation.md) and [manual HTTP workflows](../README.md). These are separate from the free preflight and may incur Apify charges. The native connector is still private.
 
