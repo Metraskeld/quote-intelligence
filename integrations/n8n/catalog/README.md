@@ -36,7 +36,7 @@ The n8n Creator Hub requires a creator account and template review. Read the cur
 
 ## Revised tutorial for creator review
 
-[Supplier quote readiness tutorial](supplier-quote-readiness-tutorial.json) expands the original preflight into seven functional nodes and five documentation notes. It checks each normalized offer against the requested references, quantities and units, flags invalid price fields, and creates a per-supplier correction checklist. The default fictional missing-line scenario produces CORRECTIONS_REQUIRED; selecting clean produces READY_FOR_REVIEW. Neither result certifies a price audit or supplier recommendation. No API credentials, network requests or paid operations. Local JavaScript checks passed for both scenarios; isolated n8n runtime validation is recorded in the private development repository. Catalog acceptance remains pending.
+[Supplier quote readiness tutorial](supplier-quote-readiness-tutorial.json) expands the original preflight into seven functional nodes and five documentation notes. It checks each normalized offer against the requested references, quantities and units, flags invalid price fields, and creates a per-supplier correction checklist. The default fictional missing-line scenario produces CORRECTIONS_REQUIRED; selecting clean produces READY_FOR_REVIEW. Neither result certifies a price audit or supplier recommendation. No API credentials, network requests or paid operations. Local JavaScript checks and both actual n8n 3.4.1 offline scenarios passed on 2026-12-10. The revised tutorial was submitted for human review on 2026-12-10; catalog acceptance remains pending.
 
 ## Comparison and audit tutorial (candidate 02)
 
@@ -44,4 +44,4 @@ The n8n Creator Hub requires a creator account and template review. Read the cur
 
 ## Procurement decision and reporting (candidate 03)
 
-[Guide and workflow](REPORTING_GUIDE.md) — offline batch review queue, role-based checklists and Markdown management report. Nine local scenarios passed; runtime validation pending. No new comparison or API charge. Not yet submitted to the catalog.
+[Guide and workflow](REPORTING_GUIDE.md) — offline batch review queue, role-based checklists and Markdown management report. Nine local scenarios and the original offline workflow execution passed in n8n 3.4.1 on 2026-12-10. No new comparison or API charge. Not yet submitted to the catalog.
