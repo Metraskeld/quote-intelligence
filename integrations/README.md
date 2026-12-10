@@ -21,6 +21,10 @@ These are reference resources, not certifications or native marketplace connecto
 
 [Product](https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence) · [Website](https://metraskeld.com/) · [Fictional JSON](../examples/quotes.json)
 
+## n8n procurement starter kit
+
+[Three documented catalog candidates](n8n/catalog/README.md) cover supplier readiness, comparison and review reporting. Readiness and reporting executed offline in n8n 3.4.1; comparison imported and ran six cases with mocked HTTP responses. The first is submitted for human review; no catalog acceptance confirmed. Live authenticated API execution and native connector publication remain pending.
+
 ## MCP discovery starter kit
 
 [VS Code and Cursor configuration examples](mcp/README.md) — discovery-only access to the existing Apify MCP server. Inspect Quote Intelligence before authorizing any paid execution. Editor import and authentication remain untested.
