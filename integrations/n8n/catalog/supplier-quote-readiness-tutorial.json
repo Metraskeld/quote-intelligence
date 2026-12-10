@@ -1,0 +1,262 @@
+{
+  "name": "Inspect supplier quote completeness and generate a correction checklist",
+  "active": false,
+  "nodes": [
+    {
+      "id": "5a100000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        340
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000002",
+      "name": "Load example quotes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Select 'clean' or 'missing-line' to explore two outcomes.\nconst scenario = 'missing-line';\nconst data = {\n  \"demande\": {\n    \"client\": \"FICTIONAL DEMO BUYER\",\n    \"devise\": \"USD\",\n    \"tva_recuperable\": true,\n    \"lignes\": [\n      {\n        \"reference\": \"REF-ALPHA\",\n        \"description\": \"Demo item 1\",\n        \"quantite\": \"10\",\n        \"unite\": \"piece\"\n      },\n      {\n        \"reference\": \"REF-BETA\",\n        \"description\": \"Demo item 2\",\n        \"quantite\": \"5\",\n        \"unite\": \"piece\"\n      }\n    ]\n  },\n  \"devis\": [\n    {\n      \"fournisseur\": \"FICTIONAL SUPPLIER 1\",\n      \"devis_id\": \"A-001\",\n      \"date\": \"2026-11-20\",\n      \"valable_jusquau\": \"2035-12-31\",\n      \"devise\": \"USD\",\n      \"livraison_ht\": \"200\",\n      \"delai_jours\": \"7\",\n      \"total_ht_annonce\": \"1300\",\n      \"remise_non_prise_en_compte\": false,\n      \"lignes\": [\n        {\n          \"reference\": \"REF-ALPHA\",\n          \"quantite\": \"10\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"100\",\n          \"description\": \"Demo item 1\"\n        },\n        {\n          \"reference\": \"REF-BETA\",\n          \"quantite\": \"5\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"20\",\n          \"description\": \"Demo item 2\"\n        }\n      ]\n    },\n    {\n      \"fournisseur\": \"FICTIONAL SUPPLIER 2\",\n      \"devis_id\": \"B-002\",\n      \"date\": \"2026-11-20\",\n      \"valable_jusquau\": \"2035-12-31\",\n      \"devise\": \"USD\",\n      \"livraison_ht\": \"0\",\n      \"delai_jours\": \"5\",\n      \"total_ht_annonce\": \"1170\",\n      \"remise_non_prise_en_compte\": false,\n      \"lignes\": [\n        {\n          \"reference\": \"REF-ALPHA\",\n          \"quantite\": \"10\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"108\",\n          \"description\": \"Demo item 1\"\n        },\n        {\n          \"reference\": \"REF-BETA\",\n          \"quantite\": \"5\",\n          \"unite\": \"piece\",\n          \"prix_unitaire_ht\": \"18\",\n          \"description\": \"Demo item 2\"\n        }\n      ]\n    }\n  ],\n  \"response_language\": \"en\"\n};\nif (scenario === 'missing-line') data.devis[1].lignes.pop();\nelse if (scenario !== 'clean') throw Error('Choose clean or missing-line.');\nreturn [{json:data}];"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000003",
+      "name": "Validate purchase request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const d=$input.first().json;\nconst obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);\nconst text=x=>typeof x==='string'&&x.trim().length>0;\nconst positive=x=>(typeof x==='number'||typeof x==='string')&&/^\\d+(\\.\\d+)?$/.test(String(x))&&Number.isFinite(Number(x))&&Number(x)>0;\nif(!obj(d.demande)||!Array.isArray(d.devis)||d.devis.length<2||d.devis.length>5) throw Error('One request and 2–5 quotes required.');\nconst r=d.demande;\nif(!['USD','EUR','GBP'].includes(r.devise)||r.tva_recuperable!==true)throw Error('Supported currency and recoverable VAT required.');\nif(!Array.isArray(r.lignes)||!r.lignes.length)throw Error('Requested lines required.');\nconst seen=new Set();\nfor(const l of r.lignes){if(!obj(l)||!text(l.reference)||!text(l.unite)||!positive(l.quantite))throw Error('Invalid requested reference, unit or quantity.');const k=l.reference.trim();if(seen.has(k))throw Error('Duplicate requested reference: '+k);seen.add(k);}\nreturn [{json:{request:r,quotes:d.devis}}];"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000004",
+      "name": "Split offers for inspection",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const {request,quotes}=$input.first().json;\nreturn quotes.map((quote,i)=>({json:{request,quote,offer_index:i+1}}));"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000005",
+      "name": "Check each supplier offer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);\nconst text=x=>typeof x==='string'&&x.trim().length>0;\nconst number=(x,positive=false)=>(typeof x==='number'||typeof x==='string')&&/^\\d+(\\.\\d+)?$/.test(String(x))&&Number.isFinite(Number(x))&&(positive?Number(x)>0:Number(x)>=0);\nreturn $input.all().map(({json:{request,quote,offer_index}})=>{\n const issues=[];const add=(code,reference=null)=>issues.push({code,reference});\n const q=obj(quote)?quote:{};\n if(!text(q.fournisseur))add('MISSING_SUPPLIER');\n if(q.devise!==request.devise)add('CURRENCY_MISMATCH');\n if(!number(q.livraison_ht))add('INVALID_DELIVERY_CHARGE');\n if(!number(q.total_ht_annonce))add('INVALID_DECLARED_TOTAL');\n if(!Array.isArray(q.lignes)||!q.lignes.length)add('MISSING_QUOTE_LINES');\n const index=new Map(), requested=new Set(request.lignes.map(l=>l.reference.trim()));\n for(const line of Array.isArray(q.lignes)?q.lignes:[]){\n  if(!obj(line)||!text(line.reference)){add('INVALID_REFERENCE');continue;}\n  const key=line.reference.trim();\n  if(index.has(key))add('DUPLICATE_REFERENCE',key);else index.set(key,line);\n  if(!requested.has(key))add('UNREQUESTED_REFERENCE',key);\n  if(!text(line.unite))add('INVALID_UNIT',key);\n  if(!number(line.quantite,true))add('INVALID_QUANTITY',key);\n  if(!number(line.prix_unitaire_ht))add('INVALID_UNIT_PRICE',key);\n }\n for(const r of request.lignes){const k=r.reference.trim(),l=index.get(k);if(!l){add('MISSING_REQUESTED_REFERENCE',k);continue;}if(text(l.unite)&&l.unite.trim()!==r.unite.trim())add('UNIT_MISMATCH',k);if(number(l.quantite,true)&&Number(l.quantite)!==Number(r.quantite))add('QUANTITY_MISMATCH',k);}\n return {json:{offer_index,supplier:text(q.fournisseur)?q.fournisseur:'UNKNOWN',currency:request.devise,issues,ready:issues.length===0}};\n});"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000006",
+      "name": "Build readiness report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const offers=$input.all().map(i=>i.json);\nconst ready=offers.filter(o=>o.ready).length;\nreturn [{json:{readiness_status:ready===offers.length?'READY_FOR_REVIEW':'CORRECTIONS_REQUIRED',currency:offers[0].currency,offer_count:offers.length,ready_count:ready,issue_count:offers.reduce((n,o)=>n+o.issues.length,0),offers,network_requests:0,full_actor_validation:false,price_audit_performed:false,human_review_required:true,can_auto_purchase:false,next_action:ready===offers.length?'Review terms and separately authorize a comparison.':'Request corrections before comparing offers.'}}];"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000007",
+      "name": "Create supplier correction checklist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        340
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const report=$input.first().json;\nconst checklist=report.offers.flatMap(o=>o.issues.map(i=>({offer_index:o.offer_index,supplier:o.supplier,action:i.code,reference:i.reference})));\nreturn [{json:{...report,correction_checklist:checklist}}];"
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000008",
+      "name": "Tutorial overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -100
+      ],
+      "parameters": {
+        "content": "## Supplier quote readiness tutorial\nIdentify data defects before comparing procurement offers. Runs entirely offline using two fictional offers. No credentials or custom nodes.\n\n**Setup:** Run manually. In Load example quotes choose `missing-line` (default) or `clean`. The default flags a missing requested item. The clean example should return `READY_FOR_REVIEW`.\n\n**Scope:** Structural checks only. No arithmetic audit, price ranking, technical equivalence or purchase decision.",
+        "width": 640,
+        "height": 330,
+        "color": 4
+      }
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000009",
+      "name": "Input and request",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -90,
+        220
+      ],
+      "parameters": {
+        "content": "## 1. Prepare and validate the request\nThe manual trigger starts a fictional batch. Load example quotes provides two scenarios. Validate purchase request checks currency, recoverable VAT, 2–5 offers and unique valid requested lines. Invalid request structure stops execution.",
+        "width": 780,
+        "height": 280,
+        "color": 7
+      }
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000010",
+      "name": "Inspect offers",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        710,
+        220
+      ],
+      "parameters": {
+        "content": "## 2. Inspect suppliers separately\nSplit offers creates one item per supplier. Check each supplier offer records missing or duplicate references, unexpected items, quantity and unit mismatch, invalid price fields, delivery and total fields. It does not silently repair input.",
+        "width": 500,
+        "height": 280,
+        "color": 7
+      }
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000011",
+      "name": "Report and checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1230,
+        220
+      ],
+      "parameters": {
+        "content": "## 3. Turn defects into a correction checklist\nAggregate the supplier findings into a readiness report. Create supplier correction checklist flattens the findings for review. A clean report means ready for human review, not approved for purchase.",
+        "width": 500,
+        "height": 280,
+        "color": 7
+      }
+    },
+    {
+      "id": "5a100000-0000-4000-8000-000000000012",
+      "name": "Use the results",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -90,
+        570
+      ],
+      "parameters": {
+        "content": "## Expected output and next steps\nDefault: `CORRECTIONS_REQUIRED`, one ready offer, one missing reference in supplier 2. Clean: `READY_FOR_REVIEW`, two ready offers. `network_requests: 0`, `can_auto_purchase: false`.\n\nReplace only the fictional example with normalized non-confidential data. Review the report before using a separate comparison service. Never place orders automatically.",
+        "width": 900,
+        "height": 240,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load example quotes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load example quotes": {
+      "main": [
+        [
+          {
+            "node": "Validate purchase request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate purchase request": {
+      "main": [
+        [
+          {
+            "node": "Split offers for inspection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split offers for inspection": {
+      "main": [
+        [
+          {
+            "node": "Check each supplier offer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check each supplier offer": {
+      "main": [
+        [
+          {
+            "node": "Build readiness report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build readiness report": {
+      "main": [
+        [
+          {
+            "node": "Create supplier correction checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
