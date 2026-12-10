@@ -33,6 +33,6 @@ Only built-in n8n Manual Trigger, Code and Sticky Note nodes are needed. No cred
 
 ## Validation
 
-Nine local mocked-input scenarios passed on 2026-12-10, covering the fictional batch, a simulated API report, inconsistent approval and comparison flags, missing evidence, duplicate cases/run IDs, fictional run IDs and unknown sources. The default batch produces three cases, eleven pending tasks and zero network requests. Actual n8n runtime validation was launched separately; check its result before claiming runtime success. No live API calls or financial transactions.
+Nine local mocked-input scenarios passed on 2026-12-10, covering the fictional batch, a simulated API report, inconsistent approval and comparison flags, missing evidence, duplicate cases/run IDs, fictional run IDs and unknown sources. The default batch produces three cases, eleven pending tasks and zero network requests. On 2026-12-10, GitHub Actions run 48520614046 imported the original workflow and executed its default fictional batch in n8n 3.4.1 with the network disabled. Output assertions confirmed three fictional cases, eleven pending tasks and the three expected review routes. No live API calls or financial transactions.
 
 This is a candidate for review, not a catalog listing. Metraskeld provides a separate paid comparison API; this review template does not call it.
