@@ -1,0 +1,12 @@
+case_id,record_type,client,currency,recoverable_vat,supplier,quote_id,quote_date,valid_until,delivery,lead_days,declared_total,unmodelled_discount,reference,description,quantity,unit,unit_price
+"RFQ-001","REQUEST","FICTIONAL DEMO BUYER","USD","TRUE","","","","","","","","","REF-ALPHA","Demo item 1","10","piece",""
+"RFQ-001","REQUEST","FICTIONAL DEMO BUYER","USD","TRUE","","","","","","","","","REF-BETA","Demo item 2","5","piece",""
+"RFQ-001","OFFER","FICTIONAL DEMO BUYER","USD","TRUE","FICTIONAL SUPPLIER 1","A-001","2026-11-20","2035-12-31","200","7","1300","FALSE","REF-ALPHA","Demo item 1","10","piece","100"
+"RFQ-001","OFFER","FICTIONAL DEMO BUYER","USD","TRUE","FICTIONAL SUPPLIER 1","A-001","2026-11-20","2035-12-31","200","7","1300","FALSE","REF-BETA","Demo item 2","5","piece","20"
+"RFQ-001","OFFER","FICTIONAL DEMO BUYER","USD","TRUE","FICTIONAL SUPPLIER 2","B-002","2026-11-20","2035-12-31","0","5","1170","FALSE","REF-ALPHA","Demo item 1","10","piece","108"
+"RFQ-001","OFFER","FICTIONAL DEMO BUYER","USD","TRUE","FICTIONAL SUPPLIER 2","B-002","2026-11-20","2035-12-31","0","5","1170","FALSE","REF-BETA","Demo item 2","5","piece","18"
+"RFQ-002","REQUEST","FICTIONAL DEMO BUYER","USD","TRUE","","","","","","","","","REF-ALPHA","Demo item 1","10","piece",""
+"RFQ-002","REQUEST","FICTIONAL DEMO BUYER","USD","TRUE","","","","","","","","","REF-BETA","Demo item 2","5","piece",""
+"RFQ-002","OFFER","FICTIONAL DEMO BUYER","USD","TRUE","FICTIONAL SUPPLIER 1","A-001","2026-11-20","2035-12-31","200","7","1300","FALSE","REF-ALPHA","Demo item 1","10","piece","100"
+"RFQ-002","OFFER","FICTIONAL DEMO BUYER","USD","TRUE","FICTIONAL SUPPLIER 1","A-001","2026-11-20","2035-12-31","200","7","1300","FALSE","REF-BETA","Demo item 2","5","piece","20"
+"RFQ-002","OFFER","FICTIONAL DEMO BUYER","USD","TRUE","FICTIONAL SUPPLIER 2","B-002","2026-11-20","2035-12-31","0","5","1170","FALSE","REF-ALPHA","Demo item 1","10","piece","108"
