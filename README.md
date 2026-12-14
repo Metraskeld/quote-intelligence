@@ -27,15 +27,31 @@ Import the three documented JSON workflows using built-in n8n nodes. Start with 
 
 | Stage | Workflow | Validation |
 | --- | --- | --- |
-| 1. Prepare | [Supplier quote readiness](integrations/n8n/catalog/supplier-quote-readiness-tutorial.json) | Two fictional scenarios executed in n8n 3.4.1; submitted for human review |
+| 1. Prepare | [Supplier quote readiness](integrations/n8n/catalog/supplier-quote-readiness-tutorial.json) | Two fictional scenarios executed in n8n 3.4.1; initial catalog submission needs changes |
 | 2. Compare | [Comparison and audit](integrations/n8n/catalog/supplier-quote-comparison-audit.json) | Original import and six mocked-HTTP cases passed in n8n 3.4.1; authenticated execution not verified |
 | 3. Review | [Procurement decision and reporting](integrations/n8n/catalog/procurement-decision-reporting.json) | Nine local checks and offline default workflow execution passed in n8n 3.4.1 |
 
 [Workflow guides and limitations](integrations/n8n/catalog/README.md) · [Agency evaluation](docs/agency-evaluation.md)
 
-Templates are available on GitHub, not yet approved listings in the n8n catalog. The native connector is a separate private candidate. The templates do not authorize purchases, provide durable distributed deduplication or certify billing settlement.
+Templates are available on GitHub, not yet approved listings in the n8n catalog. A separate expanded CSV/XLSX RFQ audit workflow was submitted for human review on 14 December 2026 after successful isolated n8n form tests. The native connector is a separate private candidate. The templates do not authorize purchases, provide durable distributed deduplication or certify billing settlement.
 
 ## AI agent discovery
+
+**Official MCP Registry:** [Find Metraskeld Quote Intelligence](https://registry.modelcontextprotocol.io/?q=metraskeld) — `io.github.Metraskeld/quote-intelligence`, version 1.0.0.
+
+### Connect to the existing Actor
+
+For a compatible remote MCP client, add a Streamable HTTP server named Metraskeld with this URL:
+
+```text
+https://mcp.apify.com?tools=hushed_saddlebag/metraskeld-quote-intelligence
+```
+
+Authenticate with your own Apify account using OAuth where supported, or an Authorization Bearer header stored in the client's secret manager. See [official Apify MCP setup](https://docs.apify.com/mcp). Never commit an API token.
+
+Inspect the available tools and live input schema before executing a comparison. Ask the agent to audit 2–5 structured supplier quotes, withhold ranking if evidence is incomplete, report ties without selecting a winner, and require human review. Obtain explicit cost approval first: the advertised Actor price is USD 0.05 per eligible comparison; check live pricing and other Apify fees. Do not retry an uncertain paid start automatically.
+
+The registry lists the existing Apify-hosted integration, not a separate proprietary MCP server. Public discovery has been tested; authenticated client execution is not yet independently verified. No PDF ingestion or automatic purchasing.
 
 [AI agent quickstart](docs/agent-quickstart.md) — discover the Actor without running it, inspect the live schema, approve a spending cap, and retrieve results safely via MCP or REST.
 
