@@ -8,11 +8,43 @@ Connect a compatible MCP client to the official Apify MCP discovery endpoint:
 
 `https://mcp.apify.com?tools=search-actors,fetch-actor-details`
 
-Search for "supplier quote comparison" or use the exact Actor identifier:
+Search for "supplier quote comparison", "RFQ validation" or "quote arithmetic audit". Search results vary and unrelated tools can rank ahead of relevant ones. For a known integration, fetch details by exact Actor identifier instead of relying on search rank:
 
 `hushed_saddlebag/metraskeld-quote-intelligence`
 
 Inspect the live schema, price and limitations before execution. The discovery endpoint does not itself run the Actor. See [Apify MCP documentation](https://docs.apify.com/mcp).
+
+## Decide whether this tool fits
+
+Use this Actor for deterministic supplier quotation comparison, RFQ (request for quotation) validation, arithmetic audit and missing-line detection **after** the quotes have been extracted into structured fields. It is not a supplier discovery service or a PDF extraction tool.
+
+| Need | Suitable? |
+| --- | --- |
+| Compare 2–5 structured quotes against one purchase request | Yes, within supported commercial scope |
+| Recalculate line prices, delivery and pre-tax totals | Yes |
+| Detect omitted requested items and withhold ranking if offers are incomplete | Yes |
+| Convert currencies, extract arbitrary PDFs or spreadsheets, authenticate source documents | No |
+| Automatically place an order | No |
+
+### English-to-input field mapping
+
+The live API uses stable French property names. These are JSON keys, not instructions to translate the input. Preserve them exactly and use the live schema as the source of truth.
+
+| Meaning | JSON key |
+| --- | --- |
+| Purchase request | `demande` |
+| Supplier offers | `devis` |
+| Currency | `devise` |
+| Recoverable VAT | `tva_recuperable` |
+| Item lines | `lignes` |
+| Quantity / unit | `quantite` / `unite` |
+| Pre-tax unit price | `prix_unitaire_ht` |
+| Pre-tax delivery / declared total | `livraison_ht` / `total_ht_annonce` |
+| Human-readable output language | `response_language` (e.g. `en`) |
+
+[Full fictional JSON input](../examples/quotes.json) · [Free standalone n8n tutorial and structured CSV/XLSX workflow](../integrations/n8n/catalog/standalone-rfq-audit.md) · [Watch the tutorial on YouTube](https://youtu.be/J_2pp0drocQ). The free workflow does not call the separately paid Actor.
+
+Official MCP Registry identifier: `io.github.Metraskeld/quote-intelligence`. [Registry listing](https://registry.modelcontextprotocol.io/?q=metraskeld).
 
 ## Execute with explicit cost approval
 
@@ -62,7 +94,7 @@ This is an integration recipe, not a claim of end-to-end testing in every MCP cl
 
 ## n8n reference workflows
 
-[Importable JSON templates and guide](../integrations/n8n/README.md) — offline preflight, manual paid start disabled by default, and GET-only retrieval for an existing run. Offline logic and structure checked; actual n8n import and end-to-end execution remain unvalidated. Manual approval is not durable idempotency; do not retry an uncertain start.
+[Importable JSON templates and guide](../integrations/n8n/README.md) — offline preflight, manual paid start disabled by default, and GET-only retrieval for an existing run. Offline logic and structure checked; the offline preflight was tested in n8n. Authenticated paid execution remains unvalidated. Manual approval is not durable idempotency; do not retry an uncertain start.
 
 ## LangChain and CrewAI reference adapters
 
