@@ -1,0 +1,576 @@
+{
+  "name": "Audit supplier quotation batches and generate clarification reports",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Audit supplier quotation batches and generate clarification reports\n\n### How it works\n\nAccept one structured CSV or XLSX file or choose the fictional Demo. Reconcile requested and offered lines and exact decimal pre-tax totals. Incomplete or incompatible comparisons are withheld; equal lowest prices stay tied. Download an HTML report with review tasks and unsent supplier clarification drafts.\n\n### Setup\n\nImport into n8n and open the Form Trigger test URL. Choose Demo without attaching a file. Then choose Upload and use the exact column layout in the intake note. For XLSX use sheet RFQ; store dates, IDs and amounts as text. No external API or credentials needed for the demo. Restrict access and configure upstream size limits before production activation.\n\n### Customization and limitations\n\nConfiguration sets a file limit up to 2 MiB. Supports same-currency USD/EUR/GBP, recoverable VAT and no unmodelled discounts. No arbitrary layouts, PDF/OCR, source authentication, email sending or purchase. Check original documents and commercial terms manually.",
+        "width": 480,
+        "height": 1000
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -112
+      ],
+      "id": "80ca99ac-9b36-41b2-a30b-28104e0c682d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Intake and validation\n\nStarts the workflow from the upload/sample form, sets file-size configuration, validates whether a single file or demo run should be used, and branches into sample versus uploaded-file processing.\n\n**Input:** exact headers: case_id, record_type, client, currency, recoverable_vat, supplier, quote_id, quote_date, valid_until, delivery, lead_days, declared_total, unmodelled_discount, reference, description, quantity, unit, unit_price. REQUEST rows omit quote fields; OFFER rows repeat quote metadata. ISO dates, TRUE/FALSE flags, decimal dots.",
+        "width": 912,
+        "height": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        60
+      ],
+      "id": "eb81342f-93ad-4006-9623-f290a1e9e617",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Sample CSV extraction\n\nLoads a fictional sample CSV and extracts its tabular rows. This upper branch also serves as the shared CSV extraction point for non-Excel tabular input.",
+        "width": 432,
+        "height": 384,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -112
+      ],
+      "id": "113d8f85-66a8-4fe5-b01c-42aef04c7f9e",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Uploaded Excel extraction\n\nChecks whether the uploaded supplier quotation is an Excel workbook and, when applicable, extracts the RFQ worksheet from the lower upload-processing branch.",
+        "width": 432,
+        "height": 368,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        304
+      ],
+      "id": "b8cfc6b8-70e5-4880-8e12-217d4fbf0e88",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Normalize and audit\n\nMerges extracted CSV or Excel rows, standardizes the RFQ table structure, recalculates quote values, and audits each supplier line for inconsistencies or missing information.",
+        "width": 432,
+        "height": 336,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        128
+      ],
+      "id": "96e4068f-e855-416f-a8ad-3a093442e194",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Prioritize review actions\n\nCreates human review tasks from the audit findings and builds a prioritized decision report to guide procurement follow-up.",
+        "width": 432,
+        "height": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        144
+      ],
+      "id": "4faa313f-3977-482e-a779-16a7e60ca892",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Generate final report\n\nBuilds the final review report and supplier clarification draft messages, then exposes the decision report for download through the finishing form node.",
+        "width": 432,
+        "height": 336,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2352,
+        128
+      ],
+      "id": "2aa12e1c-511a-4bd4-9db0-9d423d8b2309",
+      "name": "Sticky Note6"
+    },
+    {
+      "name": "Upload RFQ table or run sample",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "webhookId": "8b951272-8206-4831-a1b5-36d9fbf2e2ad",
+      "parameters": {
+        "formTitle": "Audit supplier quote batches",
+        "formDescription": "Choose Demo to use fictional quotes, or Upload to audit one structured CSV/XLSX in the documented format. No order or email is sent.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "mode",
+              "fieldLabel": "Choose input mode",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Demo"
+                  },
+                  {
+                    "option": "Upload"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldName": "quoteFile",
+              "fieldLabel": "RFQ table (CSV or XLSX)",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": false,
+              "acceptFileTypes": ".csv,.xlsx"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "supplier-quote-exception-audit",
+          "buttonLabel": "Audit quotes"
+        }
+      },
+      "id": "0269c4a0-53dd-4c7b-903d-39effb854c5a",
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "name": "Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5ea883b1-f30b-49b8-8282-fe5c33fc9926",
+              "name": "maxFileBytes",
+              "type": "number",
+              "value": 2097152
+            }
+          ]
+        },
+        "options": {
+          "stripBinary": false
+        }
+      },
+      "id": "904ab431-eb48-4325-b625-0e308f8e91ce",
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "name": "Validate one file or demo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items=$input.all();if(items.length!==1)throw Error('Submit one file only');const i=items[0],keys=Object.keys(i.binary??{}),max=i.json.maxFileBytes;\nif(!Number.isInteger(max)||max<1||max>2097152)throw Error('Configuration limit must be between 1 and 2097152 bytes');\nif(!['Demo','Upload'].includes(i.json.mode))throw Error('Choose Demo or Upload');\nif(i.json.mode==='Demo'){if(keys.length)throw Error('Do not attach files in Demo mode');return [{json:{source:'demo',format:'csv'}}]}\nif(!keys.length)throw Error('Choose a file in Upload mode');\nif(keys.length!==1)throw Error('Submit one file only');\nconst bin=i.binary[keys[0]],name=String(bin.fileName??'').toLowerCase(),format=name.endsWith('.csv')?'csv':name.endsWith('.xlsx')?'xlsx':null;\nif(!format)throw Error('Use CSV or XLSX');\nconst bytes=await this.helpers.getBinaryDataBuffer(0,keys[0]);if(bytes.length<1||bytes.length>max)throw Error('File exceeds size limit or is empty');\nif(format==='csv'&&(bytes.includes(0)||!Buffer.from(bytes.toString('utf8'),'utf8').equals(bytes)))throw Error('Use UTF-8 CSV');\nif(format==='xlsx'&&(bytes[0]!==80||bytes[1]!==75||bytes[2]!==3||bytes[3]!==4))throw Error('Invalid XLSX signature');\nreturn [{json:{source:'upload',format},binary:{data:bin}}];"
+      },
+      "id": "4176d10b-1db1-4324-becb-1fddd2913ae0",
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "id": "30edaf1f-dc32-43fc-a14a-bd1f54d09e11",
+      "name": "Use fictional sample?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "634f8db8-4eb3-42e7-8066-09998a5cb8b7",
+              "leftValue": "={{ $json.source }}",
+              "rightValue": "demo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6b21577e-6224-4fbb-b303-0265f2c3be05",
+      "name": "Load sample CSV file",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        60
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const csv=\"case_id,record_type,client,currency,recoverable_vat,supplier,quote_id,quote_date,valid_until,delivery,lead_days,declared_total,unmodelled_discount,reference,description,quantity,unit,unit_price\\r\\n\\\"RFQ-001\\\",\\\"REQUEST\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"REF-ALPHA\\\",\\\"Demo item 1\\\",\\\"10\\\",\\\"piece\\\",\\\"\\\"\\r\\n\\\"RFQ-001\\\",\\\"REQUEST\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"REF-BETA\\\",\\\"Demo item 2\\\",\\\"5\\\",\\\"piece\\\",\\\"\\\"\\r\\n\\\"RFQ-001\\\",\\\"OFFER\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"FICTIONAL SUPPLIER 1\\\",\\\"A-001\\\",\\\"2026-11-20\\\",\\\"2035-12-31\\\",\\\"200\\\",\\\"7\\\",\\\"1300\\\",\\\"FALSE\\\",\\\"REF-ALPHA\\\",\\\"Demo item 1\\\",\\\"10\\\",\\\"piece\\\",\\\"100\\\"\\r\\n\\\"RFQ-001\\\",\\\"OFFER\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"FICTIONAL SUPPLIER 1\\\",\\\"A-001\\\",\\\"2026-11-20\\\",\\\"2035-12-31\\\",\\\"200\\\",\\\"7\\\",\\\"1300\\\",\\\"FALSE\\\",\\\"REF-BETA\\\",\\\"Demo item 2\\\",\\\"5\\\",\\\"piece\\\",\\\"20\\\"\\r\\n\\\"RFQ-001\\\",\\\"OFFER\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"FICTIONAL SUPPLIER 2\\\",\\\"B-002\\\",\\\"2026-11-20\\\",\\\"2035-12-31\\\",\\\"0\\\",\\\"5\\\",\\\"1170\\\",\\\"FALSE\\\",\\\"REF-ALPHA\\\",\\\"Demo item 1\\\",\\\"10\\\",\\\"piece\\\",\\\"108\\\"\\r\\n\\\"RFQ-001\\\",\\\"OFFER\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"FICTIONAL SUPPLIER 2\\\",\\\"B-002\\\",\\\"2026-11-20\\\",\\\"2035-12-31\\\",\\\"0\\\",\\\"5\\\",\\\"1170\\\",\\\"FALSE\\\",\\\"REF-BETA\\\",\\\"Demo item 2\\\",\\\"5\\\",\\\"piece\\\",\\\"18\\\"\\r\\n\\\"RFQ-002\\\",\\\"REQUEST\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"REF-ALPHA\\\",\\\"Demo item 1\\\",\\\"10\\\",\\\"piece\\\",\\\"\\\"\\r\\n\\\"RFQ-002\\\",\\\"REQUEST\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"\\\",\\\"REF-BETA\\\",\\\"Demo item 2\\\",\\\"5\\\",\\\"piece\\\",\\\"\\\"\\r\\n\\\"RFQ-002\\\",\\\"OFFER\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"FICTIONAL SUPPLIER 1\\\",\\\"A-001\\\",\\\"2026-11-20\\\",\\\"2035-12-31\\\",\\\"200\\\",\\\"7\\\",\\\"1300\\\",\\\"FALSE\\\",\\\"REF-ALPHA\\\",\\\"Demo item 1\\\",\\\"10\\\",\\\"piece\\\",\\\"100\\\"\\r\\n\\\"RFQ-002\\\",\\\"OFFER\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"FICTIONAL SUPPLIER 1\\\",\\\"A-001\\\",\\\"2026-11-20\\\",\\\"2035-12-31\\\",\\\"200\\\",\\\"7\\\",\\\"1300\\\",\\\"FALSE\\\",\\\"REF-BETA\\\",\\\"Demo item 2\\\",\\\"5\\\",\\\"piece\\\",\\\"20\\\"\\r\\n\\\"RFQ-002\\\",\\\"OFFER\\\",\\\"FICTIONAL DEMO BUYER\\\",\\\"USD\\\",\\\"TRUE\\\",\\\"FICTIONAL SUPPLIER 2\\\",\\\"B-002\\\",\\\"2026-11-20\\\",\\\"2035-12-31\\\",\\\"0\\\",\\\"5\\\",\\\"1170\\\",\\\"FALSE\\\",\\\"REF-ALPHA\\\",\\\"Demo item 1\\\",\\\"10\\\",\\\"piece\\\",\\\"108\\\"\\r\\n\";return [{json:{source:'FICTIONAL_CSV',format:'csv'},binary:{data:{data:Buffer.from(csv,'utf8').toString('base64'),mimeType:'text/csv',fileName:'sample-rfq-intake.csv',fileExtension:'csv'}}}];"
+      }
+    },
+    {
+      "id": "82bf873e-190b-49e1-9a18-4ec54863a89a",
+      "name": "Excel workbook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c91733e9-f3d2-4776-825f-0c9bf47da289",
+              "leftValue": "={{ $json.format }}",
+              "rightValue": "xlsx",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1fc51206-25da-42c7-b28f-d8816ef03b75",
+      "name": "Extract CSV rows",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        100
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "headerRow": true,
+          "includeEmptyCells": true
+        }
+      }
+    },
+    {
+      "id": "c6af9341-fcf3-43d0-9aeb-43de8a952fa3",
+      "name": "Extract Excel RFQ worksheet",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        480
+      ],
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "data",
+        "options": {
+          "headerRow": true,
+          "includeEmptyCells": true,
+          "sheetName": "RFQ"
+        }
+      }
+    },
+    {
+      "id": "d164bf74-402e-424e-8598-b88a86b62d1d",
+      "name": "Normalize tabular RFQs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function normalize($input){\nconst list=$input.all().map(i=>i.json.row??i.json);\nconst columns=['case_id','record_type','client','currency','recoverable_vat','supplier','quote_id','quote_date','valid_until','delivery','lead_days','declared_total','unmodelled_discount','reference','description','quantity','unit','unit_price'];\nconst required=(r,k)=>{if(typeof r[k]!=='string'||!r[k].trim())throw Error('Missing or non-text '+k);return r[k].trim()};\nconst bool=(r,k)=>{const s=required(r,k);if(!['TRUE','FALSE'].includes(s))throw Error('Invalid '+k);return s==='TRUE'};\nconst same=(a,b,k)=>{if(a!==b)throw Error('Conflicting '+k+' in repeated metadata')};\nif(!list.length||list.length>60000)throw Error('CSV must contain 1–60000 rows');\nconst cases=new Map();\nfor(const row of list){\nif(!row||Object.keys(row).some(k=>!columns.includes(k))||columns.some(k=>!Object.prototype.hasOwnProperty.call(row,k)))throw Error('Unexpected or missing CSV headers; use the provided template');\nconst id=required(row,'case_id');if(!/^[A-Za-z0-9_-]{1,64}$/.test(id))throw Error('Invalid case_id');\nconst client=required(row,'client'),currency=required(row,'currency'),vat=bool(row,'recoverable_vat'),type=required(row,'record_type');\nif(!cases.has(id)){if(cases.size>=100)throw Error('Maximum 100 RFQs');cases.set(id,{case_id:id,input:{demande:{client,devise:currency,tva_recuperable:vat,lignes:[]},devis:[],response_language:'en'},quotes:new Map()})}\nconst c=cases.get(id),d=c.input.demande; same(d.client,client,'client');same(d.tva_recuperable,vat,'recoverable_vat');\nconst line={reference:required(row,'reference'),description:required(row,'description'),quantite:required(row,'quantity'),unite:required(row,'unit')};\nif(type==='REQUEST'){same(d.devise,currency,'request currency');for(const k of ['supplier','quote_id','quote_date','valid_until','delivery','lead_days','declared_total','unmodelled_discount','unit_price'])if(String(row[k]??'').trim())throw Error('Offer fields populated in request row: '+k);d.lignes.push(line);if(d.lignes.length>100)throw Error('Too many request lines')}\nelse if(type==='OFFER'){const qid=required(row,'quote_id'),metadata={fournisseur:required(row,'supplier'),devis_id:qid,date:required(row,'quote_date'),valable_jusquau:required(row,'valid_until'),devise:currency,livraison_ht:required(row,'delivery'),delai_jours:required(row,'lead_days'),total_ht_annonce:required(row,'declared_total'),remise_non_prise_en_compte:bool(row,'unmodelled_discount')};if(!c.quotes.has(qid)){if(c.quotes.size>=5)throw Error('Too many quotes');const q={...metadata,lignes:[]};c.quotes.set(qid,q);c.input.devis.push(q)}const q=c.quotes.get(qid);for(const k of Object.keys(metadata))same(q[k],metadata[k],k);q.lignes.push({...line,prix_unitaire_ht:required(row,'unit_price')});if(q.lignes.length>100)throw Error('Too many offer lines')}\nelse throw Error('record_type must be REQUEST or OFFER');\n}\nreturn [...cases.values()].map(({quotes,...c})=>({json:{...c,asOf:new Date().toISOString().slice(0,10)}}));\n})($input);"
+      }
+    },
+    {
+      "id": "0d3811b2-e55f-4b26-a58a-98ebb2d08e1a",
+      "name": "Recalculate and audit each RFQ",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function audit($input){\nconst obj=x=>x&&typeof x==='object'&&!Array.isArray(x),txt=x=>typeof x==='string'&&x.trim().length>0&&x.length<=200,ref=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._/-]{1,63}$/.test(x),unit=x=>['piece','kg','m','m2','l','lot'].includes(x);\nconst decimal=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,12})(\\.[0-9]{1,4})?$/.test(x);\nconst scaled=x=>{if(!decimal(x))throw Error('invalid decimal');const [a,b='']=x.split('.');return BigInt(a)*10000n+BigInt(b.padEnd(4,'0'))};\nconst fmt=x=>{if(x===null)return null;return (x/100000000n).toString()+'.'+(x%100000000n).toString().padStart(8,'0').replace(/0{6}$/,'000000').slice(0,8)};\nconst money=x=>{if(x===null)return null;let s=fmt(x);return s.replace(/0+$/,'').replace(/\\.$/,'')};\nconst day=x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;\nreturn $input.all().map(({json:c})=>{\nconst d=c.input||{},r=d.demande||{},offers=Array.isArray(d.devis)?d.devis:[],requestIssues=[],req=new Map(),add=(list,code,reference=null)=>list.push({code,reference});\nif(!['USD','EUR','GBP'].includes(r.devise)||r.tva_recuperable!==true)add(requestIssues,'UNSUPPORTED_REQUEST_SCOPE');\nif(!Array.isArray(r.lignes)||r.lignes.length<1||r.lignes.length>100)add(requestIssues,'INVALID_REQUEST_LINES');\nelse for(const l of r.lignes){if(!obj(l)||!ref(l.reference)||!txt(l.description)||!unit(l.unite)||!decimal(l.quantite)||scaled(l.quantite)<=0n){add(requestIssues,'INVALID_REQUEST_LINE');continue}if(req.has(l.reference))add(requestIssues,'DUPLICATE_REQUEST_REFERENCE',l.reference);else req.set(l.reference,l)}\nif(offers.length<2||offers.length>5)add(requestIssues,'INVALID_OFFER_COUNT');\nconst ids=new Set(),suppliers=new Set();\nconst audited=offers.slice(0,5).map((q,i)=>{q=obj(q)?q:{};const issues=[],seen=new Set();let total=0n,validTotal=true;\nif(!txt(q.fournisseur)||!txt(q.devis_id))add(issues,'MISSING_SUPPLIER_OR_ID');else{const k=q.fournisseur.trim().toLowerCase(),id=q.devis_id.trim();if(suppliers.has(k)||ids.has(id))add(issues,'DUPLICATE_SUPPLIER_OR_QUOTE_ID');suppliers.add(k);ids.add(id)}\nif(q.devise!==r.devise)add(issues,'CURRENCY_MISMATCH');\nif(!day(q.date)||!day(q.valable_jusquau)||q.date>c.asOf||q.valable_jusquau<q.date||q.valable_jusquau<c.asOf)add(issues,'INVALID_OR_EXPIRED_QUOTE');\nif(q.remise_non_prise_en_compte!==false||(q.remise_globale_pourcent!==undefined&&(!decimal(q.remise_globale_pourcent)||scaled(q.remise_globale_pourcent)!==0n))){add(issues,'DISCOUNT_REQUIRES_FULL_AUDIT');validTotal=false}\nif(!decimal(q.livraison_ht)){add(issues,'UNKNOWN_OR_INVALID_DELIVERY');validTotal=false}else total+=scaled(q.livraison_ht)*10000n;\nif(typeof q.delai_jours!=='string'||!/^\\d{1,4}$/.test(q.delai_jours))add(issues,'UNKNOWN_OR_INVALID_LEAD_TIME');\nif(!Array.isArray(q.lignes)||!q.lignes.length||q.lignes.length>100){add(issues,'INVALID_OFFER_LINES');validTotal=false}\nelse for(const l of q.lignes){if(!obj(l)||!ref(l.reference)){add(issues,'INVALID_REFERENCE');validTotal=false;continue}const k=l.reference;if(seen.has(k))add(issues,'DUPLICATE_LINE',k);seen.add(k);const expected=req.get(k);if(!expected)add(issues,'UNREQUESTED_LINE',k);\nif(!decimal(l.quantite)||scaled(l.quantite)<=0n||!decimal(l.prix_unitaire_ht)||!unit(l.unite)){add(issues,'INVALID_QUANTITY_PRICE_OR_UNIT',k);validTotal=false;continue}\nif(expected&&(l.unite!==expected.unite||scaled(l.quantite)!==scaled(expected.quantite)))add(issues,'QUANTITY_OR_UNIT_MISMATCH',k);\nif(l.remise_pourcent!==undefined&&(!decimal(l.remise_pourcent)||scaled(l.remise_pourcent)!==0n)){add(issues,'DISCOUNT_REQUIRES_FULL_AUDIT',k);validTotal=false}\nconst line=scaled(l.quantite)*scaled(l.prix_unitaire_ht);total+=line;if(l.total_ligne_ht_annonce!==undefined&&l.total_ligne_ht_annonce!=='UNKNOWN'&&(!decimal(l.total_ligne_ht_annonce)||scaled(l.total_ligne_ht_annonce)*10000n!==line))add(issues,'LINE_TOTAL_MISMATCH',k)}\nfor(const k of req.keys())if(!seen.has(k))add(issues,'MISSING_REQUESTED_LINE',k);\nif(!decimal(q.total_ht_annonce))add(issues,'UNKNOWN_OR_INVALID_DECLARED_TOTAL');else if(validTotal&&scaled(q.total_ht_annonce)*10000n!==total)add(issues,'DECLARED_TOTAL_MISMATCH');\nreturn {offer_index:i+1,supplier:txt(q.fournisseur)?q.fournisseur:'UNKNOWN',quote_id:txt(q.devis_id)?q.devis_id:null,declared_total:decimal(q.total_ht_annonce)?q.total_ht_annonce:null,recalculated_total:validTotal?money(total):null,issues,_total:validTotal?total:null}\n});\nconst blocked=requestIssues.length>0||audited.some(x=>x.issues.length>0||x._total===null);\nconst sorted=blocked?[]:[...audited].sort((a,b)=>a._total<b._total?-1:a._total>b._total?1:0);\nconst tied=!blocked&&sorted[0]._total===sorted[1]._total;\nconst status=blocked?'PARTIEL':tied?'EX_AEQUO_PRIX':'CONCLUANT';\nconst candidate=blocked||tied?null:sorted[0].offer_index;\nreturn {json:{case_id:c.case_id,source:'LOCAL_PREFLIGHT_NOT_API',as_of:c.asOf,currency:r.devise??null,status,request_issues:requestIssues,offers:audited.map(({_total,...x})=>x),candidate_offer_index:candidate,potential_savings_vs_next:blocked||tied?null:money(sorted[1]._total-sorted[0]._total),api_input:blocked?null:d,human_review_required:true,can_auto_purchase:false}}\n})})($input);"
+      }
+    },
+    {
+      "id": "097758e4-fe58-49ee-9386-cb8fd1a4abb1",
+      "name": "Create human review tasks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function queue($input){return $input.all().map(({json:r})=>{const tasks=[];for(const issue of r.request_issues)tasks.push({role:'Buyer',quote_id:null,...issue});for(const o of r.offers)for(const issue of o.issues)tasks.push({role:'Buyer / supplier',quote_id:o.quote_id,...issue});if(r.status==='EX_AEQUO_PRIX')tasks.push({role:'Buyer',code:'REVIEW_NON_PRICE_TERMS'});if(r.status==='CONCLUANT')tasks.push({role:'Approver',code:'VERIFY_TECHNICAL_EQUIVALENCE_AND_TERMS'});return {json:{...r,priority:r.status==='PARTIEL'?1:r.status==='EX_AEQUO_PRIX'?2:3,review_route:r.status==='PARTIEL'?'REQUEST_CORRECTION':r.status==='EX_AEQUO_PRIX'?'TIE_REVIEW':'CANDIDATE_REVIEW',tasks}}})})($input);"
+      }
+    },
+    {
+      "id": "ec3a275b-5f82-4149-9f14-86069ec1d0d0",
+      "name": "Build prioritized decision report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function report($input){const rows=$input.all().map(i=>i.json).sort((a,b)=>a.priority-b.priority||a.case_id.localeCompare(b.case_id));const counts={PARTIEL:0,EX_AEQUO_PRIX:0,CONCLUANT:0};for(const r of rows)counts[r.status]++;const safe=v=>{let s=String(v??'');if(/^\\s*[=+@-]/.test(s)||/^[\\t\\r\\n]/.test(s))s=\"'\"+s;return '\"'+s.replaceAll('\"','\"\"')+'\"'};const csv=[['case_id','currency','status','candidate_index','savings_vs_next','task_count'],...rows.map(r=>[r.case_id,r.currency,r.status,r.candidate_offer_index,r.potential_savings_vs_next,r.tasks.length])].map(r=>r.map(safe).join(',')).join('\\r\\n');return [{json:{source:'LOCAL_PREFLIGHT_NOT_API',summary:counts,case_count:rows.length,pending_tasks:rows.reduce((s,r)=>s+r.tasks.length,0),review_queue:rows,csv_report:csv,api_ready_inputs:rows.filter(r=>r.api_input!==null).map(r=>({case_id:r.case_id,input:r.api_input})),human_review_required:true,can_auto_purchase:false,live_api_calls:0,notes:'Local narrow-scope preflight, not full Metraskeld audit. Confirm source documents and commercial terms. No automatic purchase.'}}]})($input);"
+      }
+    },
+    {
+      "name": "Build review report and supplier clarification drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (function renderReport($input){\n const r=$input.first().json; const inputSource=$('Validate one file or demo').first().json.source;\n if(r.source!=='LOCAL_PREFLIGHT_NOT_API'||r.can_auto_purchase!==false||r.human_review_required!==true)throw Error('Unexpected audit output');\n const esc=x=>String(x??'Unknown').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n const status={PARTIEL:'Correction required — comparison withheld',CONCLUANT:'Lowest comparable candidate — review required',EX_AEQUO_PRIX:'Price tie — no winner'};\n const correction=[];const cards=r.review_queue.map(c=>{\n const offers=c.offers.map(o=>'<tr><td>'+esc(o.supplier)+'</td><td>'+esc(o.quote_id)+'</td><td>'+esc(o.declared_total)+'</td><td>'+esc(o.recalculated_total)+'</td><td>'+o.issues.map(i=>esc(i.code)+(i.reference?' ('+esc(i.reference)+')':'')).join('<br>')+'</td></tr>').join('');\n if(c.status==='PARTIEL')for(const o of c.offers.filter(o=>o.issues.length))correction.push({case_id:c.case_id,supplier:o.supplier,quote_id:o.quote_id,subject:'Clarification requested for quotation '+String(o.quote_id??c.case_id).replace(/[\\r\\n]/g,' '),body:'Please review these quotation discrepancies:\\n'+o.issues.map(i=>'- '+i.code+(i.reference?' ('+i.reference+')':'')).join('\\n')+'\\nPlease provide a corrected quote. No purchasing commitment has been made.',recipient:null,sent:false});\n const candidate=c.candidate_offer_index===null?'None':c.offers.find(o=>o.offer_index===c.candidate_offer_index)?.supplier??'Unknown';\n return '<section><h2>'+esc(c.case_id)+'</h2><p><strong>'+esc(status[c.status])+'</strong> | Currency '+esc(c.currency)+'</p><p>Candidate: '+esc(candidate)+' | Gap to next offer: '+esc(c.potential_savings_vs_next)+'</p><table><thead><tr><th>Supplier</th><th>Quote</th><th>Declared HT</th><th>Recalculated HT</th><th>Exceptions</th></tr></thead><tbody>'+offers+'</tbody></table><h3>Review tasks</h3><ul>'+c.tasks.map(t=>'<li>'+esc(t.role)+' — '+esc(t.code)+(t.reference?' ('+esc(t.reference)+')':'')+'</li>').join('')+'</ul></section>';\n }).join('');\n const drafts=correction.map(d=>'<section><h3>'+esc(d.case_id)+' | '+esc(d.supplier)+'</h3><p>UNSENT DRAFT — verify recipient</p><pre>'+esc(d.subject+'\\n\\n'+d.body)+'</pre></section>').join('');\n const html=`<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Supplier quotation review</title><style>body{font:15px system-ui;color:#172c40;max-width:1100px;margin:35px auto;padding:0 20px;background:#f2f5f8}section{background:white;border:1px solid #d6e0e8;border-radius:8px;padding:20px;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #d6e0e8}th{background:#e8eff4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;padding:12px}h1{font-size:30px}small{color:#486176}</style></head><body><small>PROCUREMENT PREFLIGHT / METRASKELD</small><h1>Supplier quotation review</h1><p><strong>${inputSource==='demo'?'FICTIONAL DEMO — not real offers':'USER-SUPPLIED DATA — unverified source documents'}</strong></p><p>Local deterministic checks; not a supplier approval. Verify original evidence, commercial terms and technical equivalence.</p><section><strong>${r.case_count} RFQs | ${r.summary.PARTIEL} blocked | ${r.summary.EX_AEQUO_PRIX} ties | ${r.summary.CONCLUANT} candidates</strong></section>${cards}<h2>Supplier clarification drafts</h2>${drafts||'<p>No supplier-specific correction drafts.</p>'}<p>Nothing was sent or purchased. No paid API was called.</p></body></html>`;\n return [{json:{...r,correction_drafts:correction,input_source:inputSource,report_file:'supplier-quote-review.html',notifications_sent:false},binary:{data:{data:Buffer.from(html,'utf8').toString('base64'),mimeType:'text/html',fileName:'supplier-quote-review.html',fileExtension:'html'}}}];\n})($input);"
+      },
+      "id": "e89e7553-9c71-4120-9252-e672becfc81f",
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "name": "Download decision report",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "Quote review ready",
+        "completionMessage": "Download the decision report and review all exceptions before taking purchasing action.",
+        "inputDataFieldName": "data"
+      },
+      "id": "ba9ee826-9213-41cb-b339-89375fe3ed16",
+      "position": [
+        2640,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Upload RFQ table or run sample": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Validate one file or demo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate one file or demo": {
+      "main": [
+        [
+          {
+            "node": "Use fictional sample?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use fictional sample?": {
+      "main": [
+        [
+          {
+            "node": "Load sample CSV file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Excel workbook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load sample CSV file": {
+      "main": [
+        [
+          {
+            "node": "Extract CSV rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excel workbook?": {
+      "main": [
+        [
+          {
+            "node": "Extract Excel RFQ worksheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract CSV rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract CSV rows": {
+      "main": [
+        [
+          {
+            "node": "Normalize tabular RFQs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Excel RFQ worksheet": {
+      "main": [
+        [
+          {
+            "node": "Normalize tabular RFQs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize tabular RFQs": {
+      "main": [
+        [
+          {
+            "node": "Recalculate and audit each RFQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recalculate and audit each RFQ": {
+      "main": [
+        [
+          {
+            "node": "Create human review tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create human review tasks": {
+      "main": [
+        [
+          {
+            "node": "Build prioritized decision report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build prioritized decision report": {
+      "main": [
+        [
+          {
+            "node": "Build review report and supplier clarification drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build review report and supplier clarification drafts": {
+      "main": [
+        [
+          {
+            "node": "Download decision report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {}
+}
