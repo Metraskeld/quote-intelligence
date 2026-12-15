@@ -2,6 +2,22 @@
   "name": "Audit supplier quotation batches and generate clarification reports",
   "nodes": [
     {
+      "name": "Video tutorial - setup and demonstration",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -520
+      ],
+      "id": "f138581f-31de-4555-a402-b38565d247e5",
+      "parameters": {
+        "content": "## Watch the step-by-step tutorial\n\n@[youtube](J_2pp0drocQ)\n\nFree standalone workflow: import the JSON, run the fictional demo, upload CSV or XLSX, and inspect the actual HTML review report. No paid API or external service is called.",
+        "width": 800,
+        "height": 520,
+        "color": 4
+      }
+    },
+    {
       "parameters": {
         "content": "## Audit supplier quotation batches and generate clarification reports\n\n### How it works\n\nAccept one structured CSV or XLSX file or choose the fictional Demo. Reconcile requested and offered lines and exact decimal pre-tax totals. Incomplete or incompatible comparisons are withheld; equal lowest prices stay tied. Download an HTML report with review tasks and unsent supplier clarification drafts.\n\n### Setup\n\nImport into n8n and open the Form Trigger test URL. Choose Demo without attaching a file. Then choose Upload and use the exact column layout in the intake note. For XLSX use sheet RFQ; store dates, IDs and amounts as text. No external API or credentials needed for the demo. Restrict access and configure upstream size limits before production activation.\n\n### Customization and limitations\n\nConfiguration sets a file limit up to 2 MiB. Supports same-currency USD/EUR/GBP, recoverable VAT and no unmodelled discounts. No arbitrary layouts, PDF/OCR, source authentication, email sending or purchase. Check original documents and commercial terms manually.",
         "width": 480,
