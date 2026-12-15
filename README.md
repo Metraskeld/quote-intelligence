@@ -35,7 +35,7 @@ Import the three documented JSON workflows using built-in n8n nodes. Start with 
 
 [Workflow guides and limitations](integrations/n8n/catalog/README.md) · [Agency evaluation](docs/agency-evaluation.md)
 
-Templates are available on GitHub, not yet approved listings in the n8n catalog. A separate expanded CSV/XLSX RFQ audit workflow was submitted for human review on 14 December 2026 after successful isolated n8n form tests. The native connector is a separate private candidate. The templates do not authorize purchases, provide durable distributed deduplication or certify billing settlement.
+Templates are available on GitHub, not yet approved listings in the n8n catalog. The separate expanded CSV/XLSX RFQ audit workflow was not accepted by the n8n catalog. [Download the independently distributed free standalone workflow and setup guide](integrations/n8n/catalog/standalone-rfq-audit.md), tested with Demo, CSV and XLSX in an isolated n8n 3.4.1 instance. The native connector is a separate private candidate. The templates do not authorize purchases, provide durable distributed deduplication or certify billing settlement.
 
 ## AI agent discovery
 
