@@ -8,7 +8,17 @@ Connect a compatible MCP client to the official Apify MCP discovery endpoint:
 
 `https://mcp.apify.com?tools=search-actors,fetch-actor-details`
 
-Search for "supplier quote comparison", "RFQ validation" or "quote arithmetic audit". Search results vary and unrelated tools can rank ahead of relevant ones. For a known integration, fetch details by exact Actor identifier instead of relying on search rank:
+Use one to three search keywords (for example `supplier quote comparison`, `RFQ validation`, or `quote arithmetic audit`). The live search tool accepts an optional `useCase` sentence describing the actual task, and a maximum of ten results. Example discovery-only arguments:
+
+```json
+{
+  "keywords": "supplier quote comparison",
+  "limit": 10,
+  "useCase": "Compare structured supplier offers against requested items and audit declared totals before human review."
+}
+```
+
+Search results vary and unrelated tools can rank ahead of relevant ones. For a known integration, fetch details by exact Actor identifier instead of relying on search rank:
 
 `hushed_saddlebag/metraskeld-quote-intelligence`
 
@@ -46,6 +56,18 @@ The live API uses stable French property names. These are JSON keys, not instruc
 
 Official MCP Registry identifier: `io.github.Metraskeld/quote-intelligence`. [Registry listing](https://registry.modelcontextprotocol.io/?q=metraskeld).
 
+## Confirm the direct tool contract (no Actor run)
+
+To expose this Actor specifically in a compatible remote MCP client, configure:
+
+`https://mcp.apify.com?tools=hushed_saddlebag/metraskeld-quote-intelligence`
+
+Use your own Apify OAuth connection or an Authorization Bearer header stored in the client's secret manager. The anonymous direct endpoint returned HTTP 401 on 2026-12-16; an authenticated `tools/list` call succeeded on the same date without running the Actor.
+
+The exact dedicated tool name observed was `hushed_saddlebag--metraskeld-quote-intelligence`. Required inputs: `demande` (purchase request object) and `devis` (supplier-offer array). Optional inputs: `response_language`, `supplier_languages`, and `waitSecs`. The client also exposes run-status and result-retrieval tools.
+
+**Important:** this dedicated tool's observed input schema did not expose a maximum-charge option. The tool is not read-only and can incur charges. Do not invoke it merely to test discovery or use it when the client cannot enforce the approved budget. Use the generic `call-actor` or REST workflow below for a deliberately capped run. Re-check the live tool schema before any execution.
+
 ## Execute with explicit cost approval
 
 Use an authenticated MCP connection with the `actors,runs,storage` tool categories, or the [REST API recipe](rest-api.md). Supply your own Apify credentials through the client secret store.
@@ -53,7 +75,7 @@ Use an authenticated MCP connection with the `actors,runs,storage` tool categori
 `https://mcp.apify.com?tools=actors,runs,storage`
 
 1. Fetch Actor details; validate the purchase request and two to five structured offers against the live input schema.
-2. Ask the user to approve the cost. The current documented charge is USD 0.05 per eligible verified comparison; additional platform storage charges may apply.
+2. Ask the user to approve the cost. The current documented charge is USD 0.05 for one eligible verified comparison of a complete request with 2–5 offers (not per supplier, line item or downloaded row); additional platform storage charges may apply. Check the current live pricing, eligibility and limits. A market-wide per-result price reference may represent a different unit of work; evaluate this tool against a comparable quote-audit task.
 3. With the MCP `call-actor` tool, set `callOptions.maxTotalChargeUsd` to the approved event-charge cap (for example 0.05). This is a run option, not an Actor input field. If the client cannot enforce the cap, stop or use the REST recipe.
 4. Save the run ID. Poll with the run tools and retrieve the dataset using its defaultDatasetId and the separate billing receipt (METRASKELD_BILLING_RECEIPT) using its defaultKeyValueStoreId. Do not start a second run merely because a response was delayed.
 5. Check the business result and independent arithmetic audit before presenting a recommendation. Never place an order automatically.
