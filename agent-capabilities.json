@@ -147,7 +147,25 @@
           "checked_at": "2026-12-17",
           "settlement_verified": false
         }
-      ]
+      ],
+      "synthetic_response_preview": {
+        "url": "https://raw.githubusercontent.com/Metraskeld/quote-intelligence/main/examples/x402-response-example.json",
+        "source": "actual local engine run against exact fictional request, 2026-12-17",
+        "live_paid_delivery_verified": false,
+        "status_path": "status",
+        "audit_path": "independent_audit.status",
+        "review_required_path": "requires_human_approval",
+        "automatic_purchase_path": "can_auto_purchase"
+      },
+      "additional_unpaid_validator": {
+        "provider": "nohumans.directory",
+        "checked_at": "2026-12-17",
+        "probe_pass": true,
+        "would_verify": true,
+        "listing_created": false,
+        "charged": false,
+        "paid_delivery_verified": false
+      }
     }
   },
   "pilot_evaluation": {
