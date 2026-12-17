@@ -85,10 +85,37 @@
       "external_paid_settlement_verified": false
     },
     "x402": {
-      "status": "local_sandbox_only",
+      "status": "hosted_testnet_verified_production_disabled",
       "public_endpoint": null,
       "live_payment_supported": false,
-      "listing_verified": false
+      "listing_verified": false,
+      "testnet_validation": {
+        "network": "eip155:84532",
+        "test_token_settlement_verified": true,
+        "duplicate_transfer_on_exact_replay": false,
+        "external_customer": false,
+        "public_execution_available": false
+      }
     }
+  },
+  "pilot_evaluation": {
+    "status": "seeking_initial_integration_partners",
+    "target": "AI agents and procurement automation operators with structured RFQ inputs",
+    "evaluation_mode": "offline_synthetic_data_only",
+    "paid_pilot_available": false,
+    "quoted_target_price_usd": "0.05",
+    "quoted_unit": "one eligible comparison of 2–5 structured supplier offers",
+    "price_is_non_binding": true,
+    "contact": "founder@metraskeld.com",
+    "guide_url": "https://github.com/Metraskeld/quote-intelligence/blob/main/docs/agency-evaluation.md",
+    "example_url": "https://github.com/Metraskeld/quote-intelligence/blob/main/examples/quotes.json",
+    "qualification_fields": [
+      "use_case",
+      "estimated_monthly_comparisons",
+      "input_format",
+      "currency",
+      "agent_framework"
+    ],
+    "confidential_data_required": false
   }
 }
