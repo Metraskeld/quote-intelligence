@@ -85,10 +85,36 @@
       "external_paid_settlement_verified": false
     },
     "x402": {
-      "status": "hosted_testnet_verified_production_disabled",
-      "public_endpoint": null,
-      "live_payment_supported": false,
+      "status": "live_mainnet_limited_pilot_endpoint_validated_no_external_settlement",
+      "public_endpoint": "https://agent-commerce-private.onrender.com/v1/quote-audit",
+      "method": "POST",
+      "live_payment_supported": true,
+      "network": "eip155:8453",
+      "scheme": "exact",
+      "asset": "USDC",
+      "asset_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "amount_atomic": "50000",
+      "price_usdc": "0.05",
       "listing_verified": false,
+      "external_paid_settlement_verified": false,
+      "validator": {
+        "provider": "Coinbase CDP Agentic Market",
+        "checked_at": "2026-12-17",
+        "valid": true,
+        "simulation": "accepted",
+        "actual_payment": false
+      },
+      "pilot_constraints": {
+        "max_total_payment_reservations": 10,
+        "includes_cancelled_and_uncertain": true,
+        "maximum_request_bytes": 32768,
+        "signed_request_headers": {
+          "Payment-Signature": "x402 v2 signed payment",
+          "Idempotency-Key": "64 lowercase hexadecimal characters generated from 32 random bytes; keep private and reuse only for exact same request"
+        },
+        "synthetic_or_deidentified_inputs_only": true,
+        "contact_before_paid_pilot": true
+      },
       "testnet_validation": {
         "network": "eip155:84532",
         "test_token_settlement_verified": true,
@@ -99,10 +125,10 @@
     }
   },
   "pilot_evaluation": {
-    "status": "seeking_initial_integration_partners",
+    "status": "technical_paid_endpoint_enabled_limited_pilot_seeking_first_partner",
     "target": "AI agents and procurement automation operators with structured RFQ inputs",
-    "evaluation_mode": "offline_synthetic_data_only",
-    "paid_pilot_available": false,
+    "evaluation_mode": "offline_synthetic_data_first_then_contact_for_limited_paid_pilot",
+    "paid_pilot_available": true,
     "quoted_target_price_usd": "0.05",
     "quoted_unit": "one eligible comparison of 2–5 structured supplier offers",
     "price_is_non_binding": true,
