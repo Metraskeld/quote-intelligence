@@ -39,6 +39,8 @@ Templates are available on GitHub, not yet approved listings in the n8n catalog.
 
 ## AI agent discovery
 
+[Machine-readable service descriptor (JSON)](agent-capabilities.json) — capabilities, supported input, current Apify discovery and execution contract, cost-approval requirements and verified payment-channel status. This is a Metraskeld-specific informational descriptor, not a standardized A2A Agent Card or proof of a live x402 endpoint.
+
 **Official MCP Registry:** [Find Metraskeld Quote Intelligence](https://registry.modelcontextprotocol.io/?q=metraskeld) — `io.github.Metraskeld/quote-intelligence`, version 1.0.0.
 
 ### Connect to the existing Actor
