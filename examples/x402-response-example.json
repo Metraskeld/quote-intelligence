@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.6.0",
+  "status": "CONCLUANT",
+  "next_action": "REVIEW_LOWEST_VALID_QUOTE",
+  "currency": "USD",
+  "price_basis": "HT_RECOVERABLE_VAT_NO_CURRENCY_CONVERSION",
+  "offers": [
+    {
+      "offer_index": 1,
+      "status": "COMPLET",
+      "total_ht": "1300.00",
+      "delivery_days": 7,
+      "issue_codes": []
+    },
+    {
+      "offer_index": 2,
+      "status": "COMPLET",
+      "total_ht": "1170.00",
+      "delivery_days": 5,
+      "issue_codes": []
+    }
+  ],
+  "documents_received": 2,
+  "documents_rejected": 0,
+  "is_document_set_complete": true,
+  "error_codes": [],
+  "retryable": false,
+  "selected_offer_index": 2,
+  "savings_vs_next_complete_offer_ht": "130.00",
+  "can_auto_purchase": false,
+  "requires_human_approval": true,
+  "technical_equivalence_verified": false,
+  "supplier_authenticity_verified": false,
+  "data_evidence": "SOURCE_DECLARED_NOT_EXTERNAL_VERIFICATION",
+  "independent_audit": {
+    "version": "1.0.0",
+    "status": "PASSED",
+    "scope": "COMPLETE_OFFER_ARITHMETIC_AND_DECISION_INVARIANTS",
+    "complete_offers_checked": 2,
+    "offers": [
+      {
+        "offer_index": 1,
+        "status": "ARITHMETIC_CHECKED",
+        "evidence": {
+          "basis": "STRUCTURED_INPUT",
+          "source_locations_verified": false,
+          "items": [
+            {
+              "line_index": 1
+            },
+            {
+              "line_index": 2
+            }
+          ]
+        }
+      },
+      {
+        "offer_index": 2,
+        "status": "ARITHMETIC_CHECKED",
+        "evidence": {
+          "basis": "STRUCTURED_INPUT",
+          "source_locations_verified": false,
+          "items": [
+            {
+              "line_index": 1
+            },
+            {
+              "line_index": 2
+            }
+          ]
+        }
+      }
+    ],
+    "independent_pdf_extraction": false,
+    "supplier_authenticity_verified": false,
+    "technical_equivalence_verified": false
+  },
+  "recovery_plan": {
+    "version": "1.0.0",
+    "requires_resolution": false,
+    "offer_actions": [],
+    "global_actions": [],
+    "resubmit_policy": "NOT_REQUIRED",
+    "resubmit_full_set": false,
+    "automatic_retry_allowed": false,
+    "invent_missing_values_allowed": false,
+    "automatic_purchase_allowed": false
+  },
+  "purchase_report": {
+    "version": "1.0.0",
+    "decision": "LOWEST_COMPARABLE_PRICE",
+    "summary_fr": "Prix HT comparable le plus bas identifié. Validation humaine requise.",
+    "summary_en": "Lowest comparable pre-tax price identified. Human approval required.",
+    "currency": "USD",
+    "price_basis": "HT_TVA_RECUPERABLE",
+    "rows": [
+      {
+        "offer_index": 1,
+        "status": "COMPLET",
+        "total_ht": "1300.00",
+        "delivery_days": 7,
+        "issue_codes": []
+      },
+      {
+        "offer_index": 2,
+        "status": "COMPLET",
+        "total_ht": "1170.00",
+        "delivery_days": 5,
+        "issue_codes": []
+      }
+    ],
+    "selected_offer_index": 2,
+    "potential_savings": {
+      "amount_ht": "130.00",
+      "baseline_offer_index": 1,
+      "baseline_total_ht": "1300.00",
+      "selected_total_ht": "1170.00",
+      "percent_of_baseline": "10.00",
+      "basis": "NEXT_LOWEST_COMPARABLE_QUOTE",
+      "realized_savings": false
+    },
+    "clarifications": [],
+    "audit_status": "PASSED",
+    "human_approval_required": true,
+    "supplier_authenticity_verified": false,
+    "technical_equivalence_verified": false,
+    "automatic_contact_allowed": false,
+    "automatic_purchase_allowed": false
+  }
+}
