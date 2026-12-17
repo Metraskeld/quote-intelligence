@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "schema_kind": "metraskeld-service-descriptor",
+  "name": "Metraskeld Quote Intelligence",
+  "service_id": "io.github.Metraskeld/quote-intelligence",
+  "updated_at": "2026-12-17",
+  "description": "Compare 2–5 structured supplier quotations against one RFQ. Check exact requested items, quantities and declared totals; return auditable JSON for human review.",
+  "capabilities": [
+    "supplier_quote_comparison",
+    "rfq_line_item_validation",
+    "quote_arithmetic_audit",
+    "missing_item_detection",
+    "price_tie_detection"
+  ],
+  "transport": {
+    "provider": "Apify",
+    "actor_id": "stsgs7sqvZF9Hj9R1",
+    "actor_identifier": "hushed_saddlebag/metraskeld-quote-intelligence",
+    "store_url": "https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence",
+    "registry_url": "https://registry.modelcontextprotocol.io/?q=metraskeld",
+    "discovery": {
+      "url": "https://mcp.apify.com?tools=search-actors,fetch-actor-details",
+      "tool_names": [
+        "search-actors",
+        "fetch-actor-details"
+      ],
+      "runs_actor": false
+    },
+    "execution": {
+      "url": "https://mcp.apify.com?tools=actors,runs,storage",
+      "tool_name": "call-actor",
+      "authentication": "Buyer-owned Apify OAuth or secret-managed token",
+      "approved_event_charge_cap_option": "callOptions.maxTotalChargeUsd",
+      "direct_tool_without_observed_spend_cap": "hushed_saddlebag--metraskeld-quote-intelligence"
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "advertised_event_amount": "0.05",
+    "unit": "one eligible fully comparable audited RFQ comparison (including verified ties), covering 2–5 offers",
+    "check_live_price": true,
+    "additional_platform_charges_possible": true,
+    "requires_buyer_budget_approval": true,
+    "external_paid_settlement_verified": false
+  },
+  "input": {
+    "required": [
+      "demande",
+      "devis"
+    ],
+    "offer_count": {
+      "min": 2,
+      "max": 5
+    },
+    "currencies": [
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "same_currency_required": true,
+    "recoverable_vat_required": true,
+    "live_schema_source": "https://apify.com/hushed_saddlebag/metraskeld-quote-intelligence",
+    "synthetic_example_url": "https://metraskeld.com/quote-demo.json"
+  },
+  "output": {
+    "format": "JSON",
+    "status_path": "agent_result.status",
+    "audit_path": "agent_result.independent_audit",
+    "billing_receipt_key": "METRASKELD_BILLING_RECEIPT",
+    "human_review_required": true,
+    "automatic_purchases": false
+  },
+  "excluded": [
+    "PDF/OCR ingestion",
+    "supplier discovery",
+    "FX conversion",
+    "source authentication",
+    "technical equivalence certification",
+    "automatic purchases"
+  ],
+  "guide_url": "https://github.com/Metraskeld/quote-intelligence/blob/main/docs/agent-quickstart.md",
+  "payment_channels": {
+    "apify": {
+      "status": "public_store_available",
+      "external_paid_settlement_verified": false
+    },
+    "x402": {
+      "status": "local_sandbox_only",
+      "public_endpoint": null,
+      "live_payment_supported": false,
+      "listing_verified": false
+    }
+  }
+}
