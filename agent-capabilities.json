@@ -95,7 +95,7 @@
       "asset_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
       "amount_atomic": "50000",
       "price_usdc": "0.05",
-      "listing_verified": false,
+      "listing_verified": true,
       "external_paid_settlement_verified": false,
       "validator": {
         "provider": "Coinbase CDP Agentic Market",
@@ -121,7 +121,33 @@
         "duplicate_transfer_on_exact_replay": false,
         "external_customer": false,
         "public_execution_available": false
-      }
+      },
+      "synthetic_request_url": "https://raw.githubusercontent.com/Metraskeld/quote-intelligence/main/examples/x402-request.json",
+      "agentic_market_listing_verified": false,
+      "discovery_listings": [
+        {
+          "provider": "Agent Tools",
+          "status": "public_indexed",
+          "url": "https://agent-tools.cloud/services/agent-commerce-private-onrender-com-sub4272",
+          "checked_at": "2026-12-17",
+          "settlement_verified": false
+        },
+        {
+          "provider": "Agent Control",
+          "status": "public_listed",
+          "url": "https://agent-control.net/directory",
+          "listing_id": "agent_85927b710d419533069cb720",
+          "checked_at": "2026-12-17",
+          "settlement_verified": false
+        },
+        {
+          "provider": "PayAPI Market",
+          "status": "submitted_pending_paid_verification",
+          "url": "https://payapi.market",
+          "checked_at": "2026-12-17",
+          "settlement_verified": false
+        }
+      ]
     }
   },
   "pilot_evaluation": {
