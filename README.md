@@ -41,17 +41,21 @@ Templates are available on GitHub, not yet approved listings in the n8n catalog.
 
 We are seeking one existing AI-agent or procurement automation workflow that already extracts supplier quotations into structured line items. The evaluation uses fictional examples, without starting an Actor or transferring funds. [Evaluation guide](docs/agency-evaluation.md) · [Example input](examples/quotes.json) · [Contact founder@metraskeld.com](mailto:founder@metraskeld.com).
 
-Please share only the use case, approximate monthly comparison volume, input format, currency and agent framework. Do not send confidential quotations or credentials. The intended price is USD 0.05 per eligible comparison (2–5 offers); an interest expression creates no financial commitment. A private hosted x402 Base Sepolia test-token settlement and exact-request replay were verified. The limited Base mainnet x402 endpoint is now technically enabled and Coinbase's Agentic Market validator returned `valid: true` and `simulation.outcome: accepted` on 2026-12-17. This is not a real settlement, marketplace listing or customer result.
+Please share only the use case, approximate monthly comparison volume, input format, currency and agent framework. Do not send confidential quotations or credentials. The intended price is USD 0.05 per eligible comparison (2–5 offers); an interest expression creates no financial commitment. A private hosted x402 Base Sepolia test-token settlement and exact-request replay were verified. The limited Base mainnet x402 endpoint is now technically enabled and Coinbase's Agentic Market validator returned `valid: true` and `simulation.outcome: accepted` on 2026-12-17. This Coinbase validator result is not a real settlement, confirmed Agentic Market listing or customer result.
 
 ### Base mainnet x402 pilot
 
-- Resource: `POST https://agent-commerce-private.onrender.com/v1/quote-audit` (`application/json`, [fictional input](examples/quotes.json)).
+- Resource: `POST https://agent-commerce-private.onrender.com/v1/quote-audit` (`application/json`, [exact fictional x402 request body](examples/x402-request.json)).
 - Exact price: 0.05 USDC per eligible completed comparison, Base `eip155:8453`. Inspect the unsigned HTTP 402 response before authorizing payment. Coinbase's validator tests technical readiness, not a customer's purchase.
 - Contact [founder@metraskeld.com](mailto:founder@metraskeld.com) before a paid pilot; use fictional or de-identified quotes, not confidential or personal data. Obtain explicit budget approval. The production pilot can reserve at most ten payment authorizations, including failed/uncertain reservations; capacity is limited and free hosting can have cold starts.
 - A signed x402 v2 request requires a private `Idempotency-Key` consisting of 64 lowercase hex characters (32 random bytes), plus `Payment-Signature`. Preserve the exact signed payload, idempotency key and request body securely before sending once. An uncertain reply is not permission to re-sign or retry with a new key. Check `Payment-Response` and audit result; do not make automated purchases.
 - No external mainnet settlement has yet been verified. Agentic Market indexing requires a first successfully settled paid call through CDP; marketplace compatibility beyond the validated challenge, including custom retry-header handling, is not independently verified.
 
 ## AI agent discovery
+
+- [Agent Tools x402 directory](https://agent-tools.cloud/services/agent-commerce-private-onrender-com-sub4272): public listing independently read back on 2026-12-17; no paid settlement verified.
+- [Agent Control](https://agent-control.net/directory): free public discovery listing `agent_85927b710d419533069cb720` verified on 2026-12-17.
+- PayAPI Market: submission received, independently funded paid verification pending. No new spending by Metraskeld, no customer purchase established.
 
 [Machine-readable service descriptor (JSON)](agent-capabilities.json) — capabilities, supported input, current Apify discovery and execution contract, cost-approval requirements and verified payment-channel status. This is a Metraskeld-specific informational descriptor, not a standardized A2A Agent Card or proof of a live x402 endpoint.
 
