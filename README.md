@@ -37,6 +37,12 @@ Import the three documented JSON workflows using built-in n8n nodes. Start with 
 
 Templates are available on GitHub, not yet approved listings in the n8n catalog. The separate expanded CSV/XLSX RFQ audit workflow was not accepted by the n8n catalog. [Download the independently distributed free standalone workflow and setup guide](integrations/n8n/catalog/standalone-rfq-audit.md), tested with Demo, CSV and XLSX in an isolated n8n 3.4.1 instance. The native connector is a separate private candidate. The templates do not authorize purchases, provide durable distributed deduplication or certify billing settlement.
 
+## Initial agent-integration pilot (unpaid evaluation)
+
+We are seeking one existing AI-agent or procurement automation workflow that already extracts supplier quotations into structured line items. The evaluation uses fictional examples, without starting an Actor or transferring funds. [Evaluation guide](docs/agency-evaluation.md) · [Example input](examples/quotes.json) · [Contact founder@metraskeld.com](mailto:founder@metraskeld.com).
+
+Please share only the use case, approximate monthly comparison volume, input format, currency and agent framework. Do not send confidential quotations or credentials. The intended price is USD 0.05 per eligible comparison (2–5 offers); an interest expression creates no financial commitment. Paid pilot activation remains pending. A private hosted x402 Base Sepolia test-token settlement and exact-request replay were verified; real-money x402 payments and marketplace listing are not enabled.
+
 ## AI agent discovery
 
 [Machine-readable service descriptor (JSON)](agent-capabilities.json) — capabilities, supported input, current Apify discovery and execution contract, cost-approval requirements and verified payment-channel status. This is a Metraskeld-specific informational descriptor, not a standardized A2A Agent Card or proof of a live x402 endpoint.
